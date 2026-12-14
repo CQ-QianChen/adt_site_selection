@@ -11,7 +11,7 @@ include { PROPAGATION } from './modules/propagation.nf'
 include { ANALYSIS } from './modules/analysis.nf'
 include { REPORT; COMPARE } from './modules/report.nf'
 include { SYNC } from './modules/sync.nf'
-include { mergeDefaults; resolveEngine; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
+include { mergeDefaults; resolveEngine; modelResults; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
 
 def defaultsConfig() {
     return [
@@ -150,57 +150,70 @@ workflow scenario {
     def engine = channel.value(engine_dir)
 
     if( !file("${engine_dir}/engine.h5").exists() ) {
-        SAMPLING_TRAINING(
-            scenario_config.uncertain_parameters,
-            sampling_config.training,
-            scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            COMMUNICATION_SDH.out.geometry,
-            COMMUNICATION_SDH.out.rock_data,
-            COMMUNICATION_NTD.out.nuclide_sorption_data,
-            COMMUNICATION_NTD.out.nuclide_water_diffusivity_data
-        )
+        // model results already in the datastore are used again: no sampling and no model runs for them
+        def scenario_dir = engine_dir.parent.parent
+        def training_results = modelResults(scenario_dir, sampling_config.training)
+        def validation_results = modelResults(scenario_dir, sampling_config.validation)
+        def training_data = channel.value(training_results)
+        def validation_data = channel.value(validation_results)
 
-        SAMPLING_VALIDATION(
-            scenario_config.uncertain_parameters,
-            sampling_config.validation,
-            scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            COMMUNICATION_SDH.out.geometry,
-            COMMUNICATION_SDH.out.rock_data,
-            COMMUNICATION_NTD.out.nuclide_sorption_data,
-            COMMUNICATION_NTD.out.nuclide_water_diffusivity_data
-        )
+        if( !training_results.exists() ) {
+            SAMPLING_TRAINING(
+                scenario_config.uncertain_parameters,
+                sampling_config.training,
+                scenario_name,
+                CREATE_DATASTORE.out.hash8,
+                COMMUNICATION_SDH.out.geometry,
+                COMMUNICATION_SDH.out.rock_data,
+                COMMUNICATION_NTD.out.nuclide_sorption_data,
+                COMMUNICATION_NTD.out.nuclide_water_diffusivity_data
+            )
 
-        MODEL_TRAINING(
-            scenario_config.model,
-            scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            COMMUNICATION_SDH.out.rock_data,
-            COMMUNICATION_SDH.out.site_data,
-            COMMUNICATION_SDH.out.geometry,
-            COMMUNICATION_NTD.out.nuclide_emitted_energy_data,
-            COMMUNICATION_NTD.out.nuclide_species_data,
-            COMMUNICATION_NTD.out.nuclide_sorption_data,
-            COMMUNICATION_NTD.out.nuclide_water_diffusivity_data,
-            SAMPLING_TRAINING.out.sampled_data,
-            scenario_config.simulator_config
-        )
+            MODEL_TRAINING(
+                scenario_config.model,
+                scenario_name,
+                CREATE_DATASTORE.out.hash8,
+                COMMUNICATION_SDH.out.rock_data,
+                COMMUNICATION_SDH.out.site_data,
+                COMMUNICATION_SDH.out.geometry,
+                COMMUNICATION_NTD.out.nuclide_emitted_energy_data,
+                COMMUNICATION_NTD.out.nuclide_species_data,
+                COMMUNICATION_NTD.out.nuclide_sorption_data,
+                COMMUNICATION_NTD.out.nuclide_water_diffusivity_data,
+                SAMPLING_TRAINING.out.sampled_data,
+                scenario_config.simulator_config
+            )
+            training_data = MODEL_TRAINING.out.model_results
+        }
 
-        MODEL_VALIDATION(
-            scenario_config.model,
-            scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            COMMUNICATION_SDH.out.rock_data,
-            COMMUNICATION_SDH.out.site_data,
-            COMMUNICATION_SDH.out.geometry,
-            COMMUNICATION_NTD.out.nuclide_emitted_energy_data,
-            COMMUNICATION_NTD.out.nuclide_species_data,
-            COMMUNICATION_NTD.out.nuclide_sorption_data,
-            COMMUNICATION_NTD.out.nuclide_water_diffusivity_data,
-            SAMPLING_VALIDATION.out.sampled_data,
-            scenario_config.simulator_config
-        )
+        if( !validation_results.exists() ) {
+            SAMPLING_VALIDATION(
+                scenario_config.uncertain_parameters,
+                sampling_config.validation,
+                scenario_name,
+                CREATE_DATASTORE.out.hash8,
+                COMMUNICATION_SDH.out.geometry,
+                COMMUNICATION_SDH.out.rock_data,
+                COMMUNICATION_NTD.out.nuclide_sorption_data,
+                COMMUNICATION_NTD.out.nuclide_water_diffusivity_data
+            )
+
+            MODEL_VALIDATION(
+                scenario_config.model,
+                scenario_name,
+                CREATE_DATASTORE.out.hash8,
+                COMMUNICATION_SDH.out.rock_data,
+                COMMUNICATION_SDH.out.site_data,
+                COMMUNICATION_SDH.out.geometry,
+                COMMUNICATION_NTD.out.nuclide_emitted_energy_data,
+                COMMUNICATION_NTD.out.nuclide_species_data,
+                COMMUNICATION_NTD.out.nuclide_sorption_data,
+                COMMUNICATION_NTD.out.nuclide_water_diffusivity_data,
+                SAMPLING_VALIDATION.out.sampled_data,
+                scenario_config.simulator_config
+            )
+            validation_data = MODEL_VALIDATION.out.model_results
+        }
 
         SURROGATE(
             surrogate_config,
@@ -212,8 +225,8 @@ workflow scenario {
             COMMUNICATION_SDH.out.geometry,
             COMMUNICATION_SDH.out.rock_data,
             COMMUNICATION_NTD.out.nuclide_water_diffusivity_data,
-            MODEL_TRAINING.out.model_results,
-            MODEL_VALIDATION.out.model_results
+            training_data,
+            validation_data
         )
         engine = SURROGATE.out.engine
     }

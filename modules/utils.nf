@@ -96,6 +96,10 @@ def resolveEngine(scenario_config, scenario_name, surrogate_config, sampling_con
     return [engine, file("${models_dir}/${engine}")]
 }
 
+def modelResults(scenario_dir, sampling_config) {
+    return file("${scenario_dir}/model_results/ensemble_results_with_sample_${sampling_config.sampling_method}_size${sampling_config.sample_size}_seed${sampling_config.seed}.h5")
+}
+
 def checkKeys(config, defaults, block) {
     def unknown = config.keySet() - defaults.keySet()
     if( unknown )
