@@ -191,3 +191,14 @@ analysis:
       style: {width: 60, height: 170}
     - plot: inputs
       style: {width: 115}
+    - plot: timeseries
+      depth: host rock
+      style: {width: 105}
+    - plot: distribution
+      depth: host rock
+    - plot: sobol_heatmap
+      depth: host rock
+    - plot: sobol_ranking
+      depth: host rock
+    - plot: dependence
+      depth: host rock
