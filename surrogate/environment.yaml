@@ -7,5 +7,4 @@ dependencies:
   - pytorch-cpu>=2.11.0
   - gpytorch>=1.15.2
   - pip:
-      # main until the package has a release, then pin a tag as in model/environment.yaml.
-      - git+https://github.com/thealanjason/nuctrans_fastuq.git@main
+      - git+https://github.com/thealanjason/nuctrans_fastuq.git@log_transform
