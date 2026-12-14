@@ -11,7 +11,7 @@ include { PROPAGATION } from './modules/propagation.nf'
 include { ANALYSIS } from './modules/analysis.nf'
 include { REPORT; COMPARE } from './modules/report.nf'
 include { SYNC } from './modules/sync.nf'
-include { mergeDefaults; resolveEngine; modelResults; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
+include { mergeDefaults; scenarioDir; resolveEngine; modelResults; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
 
 def defaultsConfig() {
     return [
@@ -124,21 +124,22 @@ workflow scenario {
 
     def (scenario_config, surrogate_config, sampling_config) = mergeDefaults(yaml_config, defaultsConfig())
 
+    // the datastore folder of the scenario: every module publishes into it or one of its subfolders
+    def scenario_dir = scenarioDir(scenario_config, scenario_name, projectDir)
+
     CREATE_DATASTORE(
         scenario_config,
         scenario_name
     )
 
     COMMUNICATION_SDH(
-        scenario_config.communication_sdh,
-        scenario_name,
-        CREATE_DATASTORE.out.hash8
+        scenario_dir,
+        scenario_config.communication_sdh
     )
 
     COMMUNICATION_NTD(
+        scenario_dir,
         scenario_config.communication_ntd,
-        scenario_name,
-        CREATE_DATASTORE.out.hash8,
         COMMUNICATION_SDH.out.site_data,
         scenario_config.communication_sdh.site_name
     )
@@ -151,7 +152,6 @@ workflow scenario {
 
     if( !file("${engine_dir}/engine.h5").exists() ) {
         // model results already in the datastore are used again: no sampling and no model runs for them
-        def scenario_dir = engine_dir.parent.parent
         def training_results = modelResults(scenario_dir, sampling_config.training)
         def validation_results = modelResults(scenario_dir, sampling_config.validation)
         def training_data = channel.value(training_results)
@@ -159,10 +159,9 @@ workflow scenario {
 
         if( !training_results.exists() ) {
             SAMPLING_TRAINING(
+                scenario_dir,
                 scenario_config.uncertain_parameters,
                 sampling_config.training,
-                scenario_name,
-                CREATE_DATASTORE.out.hash8,
                 COMMUNICATION_SDH.out.geometry,
                 COMMUNICATION_SDH.out.rock_data,
                 COMMUNICATION_NTD.out.nuclide_sorption_data,
@@ -170,9 +169,8 @@ workflow scenario {
             )
 
             MODEL_TRAINING(
+                scenario_dir,
                 scenario_config.model,
-                scenario_name,
-                CREATE_DATASTORE.out.hash8,
                 COMMUNICATION_SDH.out.rock_data,
                 COMMUNICATION_SDH.out.site_data,
                 COMMUNICATION_SDH.out.geometry,
@@ -188,10 +186,9 @@ workflow scenario {
 
         if( !validation_results.exists() ) {
             SAMPLING_VALIDATION(
+                scenario_dir,
                 scenario_config.uncertain_parameters,
                 sampling_config.validation,
-                scenario_name,
-                CREATE_DATASTORE.out.hash8,
                 COMMUNICATION_SDH.out.geometry,
                 COMMUNICATION_SDH.out.rock_data,
                 COMMUNICATION_NTD.out.nuclide_sorption_data,
@@ -199,9 +196,8 @@ workflow scenario {
             )
 
             MODEL_VALIDATION(
+                scenario_dir,
                 scenario_config.model,
-                scenario_name,
-                CREATE_DATASTORE.out.hash8,
                 COMMUNICATION_SDH.out.rock_data,
                 COMMUNICATION_SDH.out.site_data,
                 COMMUNICATION_SDH.out.geometry,
@@ -216,6 +212,7 @@ workflow scenario {
         }
 
         SURROGATE(
+            "${scenario_dir}/surrogate_models",
             surrogate_config,
             scenario_config.uncertain_parameters,
             scenario_name,
@@ -232,16 +229,14 @@ workflow scenario {
     }
 
     // uq results already in the datastore are not computed again
-    def uq_dir = "${engine_dir.parent.parent}/decision_support/${uq_hash}"
+    def uq_dir = "${scenario_dir}/decision_support/${uq_hash}"
     def sensitivity = channel.value(file("${uq_dir}/sensitivity.h5"))
     def propagation = channel.value(file("${uq_dir}/propagation.h5"))
 
     if( scenario_config.uq.sensitivity && !file("${uq_dir}/sensitivity.h5").exists() ) {
         SENSITIVITY(
+            uq_dir,
             scenario_config.uq.sensitivity_opts,
-            scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            uq_hash,
             engine
         )
         sensitivity = SENSITIVITY.out.sensitivity
@@ -249,10 +244,8 @@ workflow scenario {
 
     if( scenario_config.uq.propagation && !file("${uq_dir}/propagation.h5").exists() ) {
         PROPAGATION(
+            uq_dir,
             scenario_config.uq.propagation_opts,
-            scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            uq_hash,
             engine
         )
         propagation = PROPAGATION.out.propagation
@@ -262,9 +255,9 @@ workflow scenario {
         if( !scenario_config.uq.sensitivity || !scenario_config.uq.propagation )
             error "analysis needs uq.sensitivity and uq.propagation to be true"
         ANALYSIS(
+            "${uq_dir}/analysis",
             file("$moduleDir/decision_support_analysis/analyze.py"),
             scenario_config,
-            scenario_name,
             CREATE_DATASTORE.out.hash8,
             uq_hash,
             analysis_hash,
@@ -276,12 +269,9 @@ workflow scenario {
             COMMUNICATION_NTD.out.nuclide_water_diffusivity_data
         )
         REPORT(
+            "${uq_dir}/analysis/${analysis_hash}",
             file("$moduleDir/decision_support_report/build.py"),
-            ANALYSIS.out.analysis,
-            scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            uq_hash,
-            analysis_hash
+            ANALYSIS.out.analysis
         )
     }
 }

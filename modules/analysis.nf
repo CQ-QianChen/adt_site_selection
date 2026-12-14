@@ -2,12 +2,12 @@ include { toYaml } from './utils.nf'
 
 process ANALYSIS {
     conda "$projectDir/decision_support_analysis/environment.yaml"
-    publishDir { "$projectDir/datastore/${scenario_name}/${hash8}/decision_support/${uq_hash}/analysis" }, mode: 'copy'
+    publishDir { outdir }, mode: 'copy'
 
     input:
+    val outdir
     path analyze
     val scenario_config
-    val scenario_name
     val hash8
     val uq_hash
     val analysis_hash

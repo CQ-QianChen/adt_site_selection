@@ -2,12 +2,11 @@ include { toYaml } from './utils.nf'
 
 process COMMUNICATION_NTD {
     conda "$projectDir/communication_ntd/environment.yaml"
-    publishDir { "$projectDir/datastore/${scenario_name}/${hash8}" }, mode: 'copy'
+    publishDir { outdir }, mode: 'copy'
 
     input:
+    val outdir
     val config
-    val scenario_name
-    val hash8
     path site_data
     val site_name
 

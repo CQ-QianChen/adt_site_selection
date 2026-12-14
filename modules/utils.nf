@@ -31,6 +31,11 @@ def scenarioHash(config) {
     return computeHash8(scenarioConfig(config))
 }
 
+// the folder of a scenario in the datastore
+def scenarioDir(config, scenario_name, project_dir) {
+    return file("${project_dir}/datastore/${scenario_name}/${scenarioHash(config)}")
+}
+
 def engineName(surrogate_config, training_sampling_config, validation_sampling_config, scenario_hash8) {
     // surrogate id: the scenario, its own settings plus the training and validation samples it sees
     def surrogate_hash8 = computeHash8([
@@ -74,7 +79,7 @@ def analysisFolder(scenario_file, defaults, project_dir) {
         error "${scenario_file} needs a name"
     def (config, surrogate_config, sampling_config) = mergeDefaults(yaml_config, defaults)
     def (engine_name, engine_dir) = resolveEngine(config, config.name, surrogate_config, sampling_config, project_dir)
-    def folder = file("${project_dir}/datastore/${config.name}/${scenarioHash(config)}/decision_support/${uqHash(engine_name, config)}/analysis/${analysisHash(config)}")
+    def folder = file("${scenarioDir(config, config.name, project_dir)}/decision_support/${uqHash(engine_name, config)}/analysis/${analysisHash(config)}")
     if( !folder.exists() )
         error "no results of ${scenario_file} in ${folder}: run the main workflow with it first"
     return folder.toString()
@@ -83,7 +88,7 @@ def analysisFolder(scenario_file, defaults, project_dir) {
 // the engine to use: the one named in uq.engine, else the one the scenario and surrogate settings give (it may not exist yet)
 def resolveEngine(scenario_config, scenario_name, surrogate_config, sampling_config, project_dir) {
     def hash8 = scenarioHash(scenario_config)
-    def models_dir = file("${project_dir}/datastore/${scenario_name}/${hash8}/surrogate_models")
+    def models_dir = file("${scenarioDir(scenario_config, scenario_name, project_dir)}/surrogate_models")
     def engine = scenario_config.uq.engine
     if( engine == null )
         engine = engineName(surrogate_config, sampling_config.training, sampling_config.validation, hash8)

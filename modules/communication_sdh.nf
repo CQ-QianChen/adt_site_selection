@@ -2,12 +2,11 @@ include { toYaml } from './utils.nf'
 
 process COMMUNICATION_SDH {
     conda "$projectDir/communication_sdh/environment.yaml"
-    publishDir { "$projectDir/datastore/${scenario_name}/${hash8}" }, mode: 'copy'
+    publishDir { outdir }, mode: 'copy'
 
     input:
+    val outdir
     val config
-    val scenario_name
-    val hash8
 
     output:
     path "rock_data", emit: rock_data

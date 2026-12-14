@@ -2,9 +2,10 @@ include { toYaml; engineName } from './utils.nf'
 
 process SURROGATE {
     conda "$projectDir/surrogate/environment.yaml"
-    publishDir { "$projectDir/datastore/${scenario_name}/${hash8}/surrogate_models" }, mode: 'copy'
+    publishDir { outdir }, mode: 'copy'
 
     input:
+    val outdir
     val config
     val uncertain_parameters
     val scenario_name

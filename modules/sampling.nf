@@ -2,13 +2,12 @@ include { toYaml } from './utils.nf'
 
 process SAMPLING {
     conda "$projectDir/sampling/environment.yaml"
-    publishDir { "$projectDir/datastore/${scenario_name}/${hash8}" }, mode: 'copy'
+    publishDir { outdir }, mode: 'copy'
 
     input:
+    val outdir
     val uncertain_parameters
     val sampling_config
-    val scenario_name
-    val hash8
     path geometry
     path rock_data
     path nuclide_sorption_data

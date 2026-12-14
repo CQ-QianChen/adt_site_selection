@@ -2,12 +2,11 @@ include { toYaml } from './utils.nf'
 
 process MODEL {
     conda "$projectDir/model/environment.yaml"
-    publishDir { "$projectDir/datastore/${scenario_name}/${hash8}" }, mode: 'copy'
+    publishDir { outdir }, mode: 'copy'
 
     input:
+    val outdir
     val config
-    val scenario_name
-    val hash8
     path rock_data
     path site_data
     path geometry
