@@ -55,7 +55,7 @@ def generate(propagation_path, sensitivity_path, geometry_path, scenario_path, o
     propagation, sensitivity, layers = read_uq(propagation_path), read_uq(sensitivity_path), read_stratigraphy(geometry_path)
     qoi = config.get("qoi", {})
     raw_unit = propagation["qoi_unit"]
-    factor = qoi.get("factor") or 1  # null or no factor: the raw output
+    factor = float(qoi.get("factor") or 1)  # null or no factor: the raw output
     propagation["output/mean"] = propagation["output/mean"] * factor  # the QoI in the unit of the analysis, the threshold is in this unit too
     propagation["qoi_unit"] = qoi.get("unit", raw_unit)
     text = {"qoi": False, "title": "{time}", **({"quantity": qoi["quantity"]} if "quantity" in qoi else {}), **config.get("text", {})}  # the report names the QoI, the figures do not repeat it
