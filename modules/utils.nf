@@ -1,8 +1,9 @@
-// the yaml is written with echo "${toYaml(...)}" in the scripts: escaped so the shell keeps every character
 def toYaml(data) {
     def yb = new groovy.yaml.YamlBuilder()
     yb.call(data)
-    return yb.toString().replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('`', '\\`')
+    // PyYAML (YAML 1.1) reads 3.15576E10 as text and 3.15576E+10 as a number: positive exponents get their sign.
+    def yaml = yb.toString().replaceAll(/(?m)^((?:[ \t]*- )*[ \t]*(?:[^\s"'#-][^"'#\n]*?: )?)(-?\d+\.\d+)E(\d+)[ \t]*$/, '$1$2E+$3')
+    return yaml.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('`', '\\`')
 }
 
 def canonicalize(data) {
