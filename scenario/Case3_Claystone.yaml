@@ -1,5 +1,6 @@
 name: Case3_Claystone
 
+# ===== Communication Layer ======
 communication_sdh:
   site_name: DE_North_Claystone
 
@@ -113,6 +114,7 @@ uncertain_parameters:
     Valanginian_Wealden:
       - I-129
 
+# ========= Model Layer ==========
 model:
   quantity_of_interests: [concentration, Flux]
   create_python_bc: True
@@ -145,6 +147,7 @@ simulator_config:
   parallel: True
   keep_vtu: False
 
+# ======= Surrogate Layer ========
 surrogate:
   type: pce
   sampling:
@@ -171,6 +174,7 @@ surrogate:
     q_norm: 0.6
     degree: [3, 4, 5]
 
+# ==== Decision Support Layer ====
 uq:
   sensitivity: true
   sensitivity_opts: {}
