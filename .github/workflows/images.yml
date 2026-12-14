@@ -3,13 +3,15 @@ name: Module images
 # lock:  locks the modules whose environment.yaml changed and commits the lock
 #        (all modules on a manual run with relock_all). Only this job runs on a pull request.
 # build: one image per module and platform, on a native runner. Not for pull requests.
-# merge: joins the platforms of a module into the tags main and sha-<commit>
+# merge: joins the platforms of a module into the tags main (or the version v* of a release) and sha-<commit>
 #        on ghcr.io/<repo>/<module>.
 # Only modules with linux-aarch64 in their lock get an arm64 image (not communication_sdh, model, sampling).
 
 on:
   push:
     branches: [main]
+    # a release: every image, tagged with the version (paths do not apply to tags)
+    tags: ['v*']
     paths:
       - '*/environment.yaml'
       - '*/Dockerfile'
@@ -195,6 +197,7 @@ jobs:
           images: ${{ env.IMAGE }}
           tags: |
             type=ref,event=branch
+            type=ref,event=tag
             type=sha
 
       - name: Push the tags
