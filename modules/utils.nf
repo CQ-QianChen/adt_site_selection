@@ -1,7 +1,8 @@
+// the yaml is written with echo "${toYaml(...)}" in the scripts: escaped so the shell keeps every character
 def toYaml(data) {
     def yb = new groovy.yaml.YamlBuilder()
     yb.call(data)
-    return yb.toString()
+    return yb.toString().replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$').replace('`', '\\`')
 }
 
 def canonicalize(data) {
