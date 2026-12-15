@@ -5,4 +5,4 @@ dependencies:
   - python=3.12
   - pip
   - pip:
-      - git+https://github.com/CQ-QianChen/yaml2nuctrans.git@latest
+      - git+https://github.com/CQ-QianChen/yaml2nuctrans.git@main
