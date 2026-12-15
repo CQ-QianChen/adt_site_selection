@@ -1,0 +1,6 @@
+communication_sdh:
+  site_name: DE_Rocksalt
+
+communication_ntd:
+  nuclide_to_consider:
+    - I-129

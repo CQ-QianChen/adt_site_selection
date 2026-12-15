@@ -298,11 +298,55 @@ workflow sync_datastore {
     SYNC("${projectDir}/datastore", params.zenodo_record, params.zenodo_url, params.model_results)
 }
 
+// nextflow run main.nf --step communication_sdh --config_file examples/communication_sdh.yaml
+workflow communication_sdh {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    COMMUNICATION_SDH(
+        params.outdir ?: "${projectDir}/scratch/communication_sdh",
+        defaultsConfig().communication_sdh + config.communication_sdh
+    )
+}
+
+// nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml --input_dir scratch/communication_sdh
+workflow communication_ntd {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    COMMUNICATION_NTD(
+        params.outdir ?: "${projectDir}/scratch/communication_ntd",
+        config.communication_ntd,
+        file("${params.input_dir}/site_data"),
+        config.communication_sdh.site_name
+    )
+}
+
+// nextflow run main.nf --step communication --config_file examples/communication.yaml
+workflow communication {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    def outdir = params.outdir ?: "${projectDir}/scratch/communication"
+    COMMUNICATION_SDH(
+        outdir,
+        defaultsConfig().communication_sdh + config.communication_sdh
+    )
+    COMMUNICATION_NTD(
+        outdir,
+        config.communication_ntd,
+        COMMUNICATION_SDH.out.site_data,
+        config.communication_sdh.site_name
+    )
+}
+
 workflow {
     if( params.comparison_file )
         compare()
     else if( params.sync_datastore )
         sync_datastore()
+    else if( params.step == 'communication_sdh' )
+        communication_sdh()
+    else if( params.step == 'communication_ntd' )
+        communication_ntd()
+    else if( params.step == 'communication' )
+        communication()
+    else if( params.step )
+        error "unknown step: ${params.step}"
     else
         scenario()
 }

@@ -2,6 +2,7 @@
 !.github/
 openspec**
 datastore**
+scratch/
 figure/outputs/
 __pycache__/
 *.egg-info/
