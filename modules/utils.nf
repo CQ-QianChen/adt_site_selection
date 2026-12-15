@@ -123,6 +123,17 @@ def mergeSamplingConfig(sampling, defaults) {
     }
 }
 
+def mergeAnalysisConfig(analysis, defaults) {
+    return [levels: defaults.levels] + analysis + [figures: (analysis.figures ?: []).collect { (defaults.plot_options[it.plot] ?: [:]) + it }]
+}
+
+def mergeUqConfig(uq, defaults) {
+    return defaults + uq + [
+        sensitivity_opts: defaults.sensitivity_opts + (uq.sensitivity_opts ?: [:]),
+        propagation_opts: defaults.propagation_opts + (uq.propagation_opts ?: [:])
+    ]
+}
+
 def mergeSurrogateConfig(surrogate, defaults) {
     return defaults + surrogate + [
         pce_opts: defaults.pce_opts + (surrogate.pce_opts ?: [:]),
@@ -136,9 +147,9 @@ def mergeScenarioConfig(config, defaults) {
     config.model = defaults.model + config.model + [project_name: config.name]
     config.simulator_config = defaults.simulator_config + config.simulator_config
     checkKeys(config.uq ?: [:], defaults.uq, 'uq')
-    config.uq = defaults.uq + (config.uq ?: [:])
+    config.uq = mergeUqConfig(config.uq ?: [:], defaults.uq)
     if( config.analysis )
-        config.analysis = [levels: defaults.analysis.levels] + config.analysis + [figures: (config.analysis.figures ?: []).collect { (defaults.analysis.plot_options[it.plot] ?: [:]) + it }]
+        config.analysis = mergeAnalysisConfig(config.analysis, defaults.analysis)
     def sampling_config = mergeSamplingConfig(config.surrogate.sampling, defaults.sampling)
     config.surrogate = mergeSurrogateConfig(config.surrogate, defaults.surrogate)
     def surrogate_config = config.surrogate.findAll { k, v -> k != 'sampling' }

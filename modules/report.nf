@@ -4,7 +4,7 @@ process REPORT {
 
     input:
     val outdir
-    path build
+    path build_script
     path analysis
 
     output:
@@ -12,7 +12,7 @@ process REPORT {
 
     script:
     """
-    python ${build} --analysis ${analysis} --scenario ${analysis}/scenario.yaml --output report.pdf
+    python ${build_script} --analysis ${analysis} --scenario ${analysis}/params.yaml --output report.pdf
     """
 }
 
@@ -22,8 +22,8 @@ process COMPARE {
     publishDir { "$projectDir/datastore/comparisons/${name}" }, mode: 'copy'
 
     input:
-    path compare
-    path build
+    path compare_script
+    path build_script
     path regions
     val name
     val title
@@ -35,8 +35,8 @@ process COMPARE {
     path "figures", emit: figures
 
     script:
-    def runs = [labels, run_dirs].transpose().collect { label, dir -> "--run \"${label}=${dir}\"" }.join(' ')
+    def scenarios = [labels, run_dirs].transpose().collect { label, dir -> "\"${label}=${dir}\"" }.join(' ')
     """
-    PYTHONPATH=. python ${compare} ${runs} --regions ${regions} --title "${title}" --output-dir .
+    PYTHONPATH=. python ${compare_script} --scenarios ${scenarios} --regions ${regions} --title "${title}" --output-dir .
     """
 }

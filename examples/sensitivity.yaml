@@ -1,0 +1,9 @@
+uq:
+  sensitivity_opts:
+    method: auto         # pce, monte_carlo or auto: pce where it can give the indices, else monte_carlo
+    n_samples: 1024      # monte_carlo only
+    seed: 0              # monte_carlo only
+    quantity: null       # peak: the indices of each sample's peak, with one of aggregated, depth or time
+    aggregated: false
+    depth: null          # m or an output's name
+    time: null           # years

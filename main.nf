@@ -11,7 +11,7 @@ include { PROPAGATION } from './modules/propagation.nf'
 include { ANALYSIS } from './modules/analysis.nf'
 include { REPORT; COMPARE } from './modules/report.nf'
 include { SYNC } from './modules/sync.nf'
-include { mergeScenarioConfig; mergeSurrogateConfig; scenarioDir; resolveEngine; modelResults; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
+include { mergeScenarioConfig; mergeSurrogateConfig; mergeUqConfig; mergeAnalysisConfig; scenarioDir; resolveEngine; modelResults; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
 
 def defaultsConfig() {
     return [
@@ -78,9 +78,21 @@ def defaultsConfig() {
         uq: [
             engine: null,
             sensitivity: false,
-            sensitivity_opts: [:],
+            sensitivity_opts: [
+                method: 'auto',
+                n_samples: 1024,
+                seed: 0,
+                quantity: null,
+                aggregated: false,
+                depth: null,
+                time: null
+            ],
             propagation: false,
-            propagation_opts: [:]
+            propagation_opts: [
+                n_samples: 10000,
+                seed: 42,
+                sampling_method: 'random'
+            ]
         ],
         simulator_config: [
             sort_by_index: 2,
@@ -305,13 +317,13 @@ workflow communication_sdh {
     )
 }
 
-// nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml --indir scratch --outdir scratch
+// nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml --scenario_dir scratch --outdir scratch
 workflow communication_ntd {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     COMMUNICATION_NTD(
         params.outdir,
         config.communication_ntd,
-        file("${params.indir}/site_data"),
+        file("${params.scenario_dir}/site_data"),
         config.communication_sdh.site_name
     )
 }
@@ -331,58 +343,58 @@ workflow communication {
     )
 }
 
-// nextflow run main.nf --step sampling --config_file examples/sampling.yaml --indir scratch --outdir scratch
+// nextflow run main.nf --step sampling --config_file examples/sampling.yaml --scenario_dir scratch --outdir scratch
 workflow sampling {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     SAMPLING(
         params.outdir,
         config.uncertain_parameters,
         defaultsConfig().sampling + config.sampling,
-        file("${params.indir}/geometry"),
-        file("${params.indir}/rock_data"),
-        file("${params.indir}/nuclide_sorption_data"),
-        file("${params.indir}/nuclide_water_diffusivity_data")
+        file("${params.scenario_dir}/geometry"),
+        file("${params.scenario_dir}/rock_data"),
+        file("${params.scenario_dir}/nuclide_sorption_data"),
+        file("${params.scenario_dir}/nuclide_water_diffusivity_data")
     )
 }
 
-// nextflow run main.nf --step model --config_file examples/model.yaml --indir scratch --outdir scratch
+// nextflow run main.nf --step model --config_file examples/model.yaml --scenario_dir scratch --outdir scratch
 workflow model {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     def defaults = defaultsConfig()
     MODEL(
         params.outdir,
         defaults.model + config.model + [project_name: config.name ?: 'model'],
-        file("${params.indir}/rock_data"),
-        file("${params.indir}/site_data"),
-        file("${params.indir}/geometry"),
-        file("${params.indir}/nuclide_emitted_energy_data"),
-        file("${params.indir}/nuclide_species_data"),
-        file("${params.indir}/nuclide_sorption_data"),
-        file("${params.indir}/nuclide_water_diffusivity_data"),
+        file("${params.scenario_dir}/rock_data"),
+        file("${params.scenario_dir}/site_data"),
+        file("${params.scenario_dir}/geometry"),
+        file("${params.scenario_dir}/nuclide_emitted_energy_data"),
+        file("${params.scenario_dir}/nuclide_species_data"),
+        file("${params.scenario_dir}/nuclide_sorption_data"),
+        file("${params.scenario_dir}/nuclide_water_diffusivity_data"),
         defaults.simulator_config
     )
 }
 
-// nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml --indir scratch --parameter_samples <sample.h5> --outdir scratch
+// nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml --scenario_dir scratch --parameter_samples <sample.h5> --outdir scratch
 workflow model_ensemble {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     def defaults = defaultsConfig()
     MODEL_ENSEMBLE(
         params.outdir,
         defaults.model + config.model + [project_name: config.name ?: 'model'],
-        file("${params.indir}/rock_data"),
-        file("${params.indir}/site_data"),
-        file("${params.indir}/geometry"),
-        file("${params.indir}/nuclide_emitted_energy_data"),
-        file("${params.indir}/nuclide_species_data"),
-        file("${params.indir}/nuclide_sorption_data"),
-        file("${params.indir}/nuclide_water_diffusivity_data"),
+        file("${params.scenario_dir}/rock_data"),
+        file("${params.scenario_dir}/site_data"),
+        file("${params.scenario_dir}/geometry"),
+        file("${params.scenario_dir}/nuclide_emitted_energy_data"),
+        file("${params.scenario_dir}/nuclide_species_data"),
+        file("${params.scenario_dir}/nuclide_sorption_data"),
+        file("${params.scenario_dir}/nuclide_water_diffusivity_data"),
         file(params.parameter_samples),
         defaults.simulator_config + config.simulator_config
     )
 }
 
-// nextflow run main.nf --step surrogate_train --config_file examples/surrogate_train.yaml --indir scratch --training_data <results.h5> --outdir scratch
+// nextflow run main.nf --step surrogate_train --config_file examples/surrogate_train.yaml --scenario_dir scratch --training_data <results.h5> --outdir scratch
 workflow surrogate_train {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     SURROGATE_TRAIN(
@@ -391,14 +403,14 @@ workflow surrogate_train {
         mergeSurrogateConfig(config.surrogate, defaultsConfig().surrogate),
         config.uncertain_parameters,
         config.name ?: 'surrogate',
-        file("${params.indir}/geometry"),
-        file("${params.indir}/rock_data"),
-        file("${params.indir}/nuclide_water_diffusivity_data"),
+        file("${params.scenario_dir}/geometry"),
+        file("${params.scenario_dir}/rock_data"),
+        file("${params.scenario_dir}/nuclide_water_diffusivity_data"),
         file(params.training_data)
     )
 }
 
-// nextflow run main.nf --step surrogate_train_validate --config_file examples/surrogate_train_validate.yaml --indir scratch --training_data <results.h5> --validation_data <results.h5> --outdir scratch
+// nextflow run main.nf --step surrogate_train_validate --config_file examples/surrogate_train_validate.yaml --scenario_dir scratch --training_data <results.h5> --validation_data <results.h5> --outdir scratch
 workflow surrogate_train_validate {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     SURROGATE_TRAIN_VALIDATE(
@@ -407,11 +419,57 @@ workflow surrogate_train_validate {
         mergeSurrogateConfig(config.surrogate, defaultsConfig().surrogate),
         config.uncertain_parameters,
         config.name ?: 'surrogate',
-        file("${params.indir}/geometry"),
-        file("${params.indir}/rock_data"),
-        file("${params.indir}/nuclide_water_diffusivity_data"),
+        file("${params.scenario_dir}/geometry"),
+        file("${params.scenario_dir}/rock_data"),
+        file("${params.scenario_dir}/nuclide_water_diffusivity_data"),
         file(params.training_data),
         file(params.validation_data)
+    )
+}
+
+// nextflow run main.nf --step sensitivity --config_file examples/sensitivity.yaml --engine scratch/surrogate_models/engine --outdir scratch
+workflow sensitivity {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    SENSITIVITY(
+        "${params.outdir}/decision_support",
+        mergeUqConfig(config.uq, defaultsConfig().uq).sensitivity_opts,
+        file(params.engine)
+    )
+}
+
+// nextflow run main.nf --step propagation --config_file examples/propagation.yaml --engine scratch/surrogate_models/engine --outdir scratch
+workflow propagation {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    PROPAGATION(
+        "${params.outdir}/decision_support",
+        mergeUqConfig(config.uq, defaultsConfig().uq).propagation_opts,
+        file(params.engine)
+    )
+}
+
+// nextflow run main.nf --step analysis --config_file examples/analysis.yaml --scenario_dir scratch --engine scratch/surrogate_models/engine --sensitivity scratch/decision_support/sensitivity.h5 --propagation scratch/decision_support/propagation.h5 --outdir scratch
+workflow analysis {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    config.analysis = mergeAnalysisConfig(config.analysis, defaultsConfig().analysis)
+    def analysis_hash = analysisHash(config)
+    ANALYSIS(
+        "${params.outdir}/decision_support/analysis",
+        file("$moduleDir/decision_support_analysis/analyze.py"),
+        config,
+        '',
+        '',
+        analysis_hash,
+        file(params.engine),
+        file(params.propagation),
+        file(params.sensitivity),
+        file("${params.scenario_dir}/geometry"),
+        file("${params.scenario_dir}/rock_data"),
+        file("${params.scenario_dir}/nuclide_water_diffusivity_data")
+    )
+    REPORT(
+        "${params.outdir}/decision_support/analysis/${analysis_hash}",
+        file("$moduleDir/decision_support_report/build.py"),
+        ANALYSIS.out.analysis
     )
 }
 
@@ -436,6 +494,12 @@ workflow {
         surrogate_train()
     else if( params.step == 'surrogate_train_validate' )
         surrogate_train_validate()
+    else if( params.step == 'sensitivity' )
+        sensitivity()
+    else if( params.step == 'propagation' )
+        propagation()
+    else if( params.step == 'analysis' )
+        analysis()
     else if( params.step )
         error "unknown step: ${params.step}"
     else

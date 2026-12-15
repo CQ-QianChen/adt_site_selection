@@ -134,22 +134,22 @@ def table(pdf, widths, heads, rows, line_height=6.5):
 
 def main():
     parser = argparse.ArgumentParser(description="PDF report comparing the analysis folders of several runs.")
-    parser.add_argument("--run", action="append", required=True, metavar="LABEL=FOLDER", help="label and analysis folder (in its uq folder) of one run, once per run")
+    parser.add_argument("--scenarios", nargs="+", required=True, metavar="LABEL=FOLDER", help="label and analysis folder (in its uq folder) of each scenario")
     parser.add_argument("--regions", help="geojson of the regions (states) for the map; the region of a run is communication_sdh.tag_dict.location in its scenario")
     parser.add_argument("--title", default="Site comparison")
     parser.add_argument("--output-dir", required=True, help="gets comparison.pdf and the figures")
     args = parser.parse_args()
     runs = []
-    for spec in args.run:
-        label, folder = spec.split("=", 1)
+    for scenario in args.scenarios:
+        label, folder = scenario.split("=", 1)
         folder = Path(folder)
-        scenario = yaml.safe_load((folder / "scenario.yaml").read_text(encoding="utf-8"))
+        params = yaml.safe_load((folder / "params.yaml").read_text(encoding="utf-8"))
         stats = json.loads((folder / "stats.json").read_text())
         with h5py.File(folder.parent.parent / "propagation.h5") as f:  # the uq folder, two levels up in the datastore layout
             output, time, names, z = f["output/mean"][()] * stats["provenance"]["qoi_factor"], f["axes/time"][()], list(f["axes/depth"].asstr()[()]), f["axes/depth_z"][()]  # in the unit of the analysis
-        region = simple(scenario["communication_sdh"]["tag_dict"]["location"][0])
+        region = simple(params["communication_sdh"]["tag_dict"]["location"][0])
         depths = {}  # location -> output over samples and time at its depth (a layer name or a depth in m)
-        for location, depth in scenario["analysis"].get("labels", {}).items():
+        for location, depth in params["analysis"].get("labels", {}).items():
             depths[location] = output[:, :, names.index(depth) if isinstance(depth, str) else int(np.abs(z - depth).argmin())]
         runs.append({"label": label, "stats": stats, "time": time, "depths": depths, "region": ENGLISH.get(region, region)})
 

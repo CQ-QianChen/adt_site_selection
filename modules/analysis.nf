@@ -6,7 +6,7 @@ process ANALYSIS {
 
     input:
     val outdir
-    path analyze
+    path analyze_script
     val scenario_config
     val hash8
     val uq_hash
@@ -24,17 +24,17 @@ process ANALYSIS {
     script:
     """
     mkdir ${analysis_hash}
-    echo "${toYaml(scenario_config)}" > ${analysis_hash}/scenario.yaml
+    echo "${toYaml(scenario_config)}" > ${analysis_hash}/params.yaml
 
-    python ${analyze} \
+    python ${analyze_script} \
       --propagation ${propagation} \
       --sensitivity ${sensitivity} \
       --geometry ${geometry}/rock_interface.yaml \
       --data ${geometry} ${rock_data} ${nuclide_water_diffusivity_data} \
       --engine ${engine_dir} \
-      --scenario ${analysis_hash}/scenario.yaml \
-      --hash ${hash8} \
-      --uq-hash ${uq_hash} \
+      --scenario ${analysis_hash}/params.yaml \
+      ${hash8 ? "--hash ${hash8}" : ''} \
+      ${uq_hash ? "--uq-hash ${uq_hash}" : ''} \
       --analysis-hash ${analysis_hash} \
       --output-dir ${analysis_hash}
     """

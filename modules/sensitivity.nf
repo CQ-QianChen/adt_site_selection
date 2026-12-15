@@ -13,8 +13,9 @@ process SENSITIVITY {
     path "sensitivity.h5", emit: sensitivity
 
     script:
+    def opts = sensitivity_opts.method == 'auto' ? sensitivity_opts + [method: null] : sensitivity_opts
     """
-    echo "${toYaml(sensitivity_opts)}" > sensitivity_opts.yaml
+    echo "${toYaml(opts)}" > sensitivity_opts.yaml
 
     python -m nuctrans_fastuq.uq.sensitivity \
       --engine ${engine_dir}/engine.h5 \

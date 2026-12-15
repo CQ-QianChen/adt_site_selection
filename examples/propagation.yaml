@@ -1,0 +1,5 @@
+uq:
+  propagation_opts:
+    n_samples: 10000
+    seed: 42
+    sampling_method: random   # random, latin_hypercube, sobol, halton or hammersley
