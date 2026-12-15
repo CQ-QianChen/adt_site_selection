@@ -3,7 +3,7 @@
 include { CREATE_DATASTORE } from './modules/create_datastore.nf'
 include { COMMUNICATION_SDH } from './modules/communication_sdh.nf'
 include { COMMUNICATION_NTD } from './modules/communication_ntd.nf'
-include { SAMPLING as SAMPLING_TRAINING; SAMPLING as SAMPLING_VALIDATION } from './modules/sampling.nf'
+include { SAMPLING; SAMPLING as SAMPLING_TRAINING; SAMPLING as SAMPLING_VALIDATION } from './modules/sampling.nf'
 include { MODEL; MODEL_ENSEMBLE; MODEL_ENSEMBLE as MODEL_TRAINING; MODEL_ENSEMBLE as MODEL_VALIDATION } from './modules/model.nf'
 include { SURROGATE } from './modules/surrogate.nf'
 include { SENSITIVITY } from './modules/sensitivity.nf'
@@ -333,6 +333,20 @@ workflow communication {
     )
 }
 
+// nextflow run main.nf --step sampling --config_file examples/sampling.yaml --input_dir scratch --outdir scratch
+workflow sampling {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    SAMPLING(
+        params.outdir,
+        config.uncertain_parameters,
+        defaultsConfig().sampling + config.sampling,
+        file("${params.input_dir}/geometry"),
+        file("${params.input_dir}/rock_data"),
+        file("${params.input_dir}/nuclide_sorption_data"),
+        file("${params.input_dir}/nuclide_water_diffusivity_data")
+    )
+}
+
 // nextflow run main.nf --step model --config_file examples/model.yaml --input_dir scratch --outdir scratch
 workflow model {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
@@ -381,6 +395,8 @@ workflow {
         communication_ntd()
     else if( params.step == 'communication' )
         communication()
+    else if( params.step == 'sampling' )
+        sampling()
     else if( params.step == 'model' )
         model()
     else if( params.step == 'model_ensemble' )
