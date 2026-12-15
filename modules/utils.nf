@@ -77,7 +77,7 @@ def analysisFolder(scenario_file, defaults, project_dir) {
     def yaml_config = new groovy.yaml.YamlSlurper().parseText(file(scenario_file).text) as Map
     if( !yaml_config.name )
         error "${scenario_file} needs a name"
-    def (config, surrogate_config, sampling_config) = mergeDefaults(yaml_config, defaults)
+    def (config, surrogate_config, sampling_config) = mergeScenarioConfig(yaml_config, defaults)
     def (engine_name, engine_dir) = resolveEngine(config, config.name, surrogate_config, sampling_config, project_dir)
     def folder = file("${scenarioDir(config, config.name, project_dir)}/decision_support/${uqHash(engine_name, config)}/analysis/${analysisHash(config)}")
     if( !folder.exists() )
@@ -111,7 +111,7 @@ def checkKeys(config, defaults, block) {
         error "unknown keys in the ${block} block: ${unknown.sort()}"
 }
 
-def mergeSampling(sampling, defaults) {
+def mergeSamplingConfig(sampling, defaults) {
     if( sampling?.keySet() != ['training', 'validation'] as Set )
         error "surrogate.sampling needs training and validation, got: ${sampling?.keySet()}"
     def required = ['sample_size', 'sampling_method', 'seed']
@@ -123,8 +123,15 @@ def mergeSampling(sampling, defaults) {
     }
 }
 
+def mergeSurrogateConfig(surrogate, defaults) {
+    return defaults + surrogate + [
+        pce_opts: defaults.pce_opts + (surrogate.pce_opts ?: [:]),
+        gp_opts: defaults.gp_opts + (surrogate.gp_opts ?: [:])
+    ]
+}
+
 // the yaml with the defaults filled in, the surrogate settings without their sampling, and the sampling config
-def mergeDefaults(config, defaults) {
+def mergeScenarioConfig(config, defaults) {
     config.communication_sdh = defaults.communication_sdh + config.communication_sdh
     config.model = defaults.model + config.model + [project_name: config.name]
     config.simulator_config = defaults.simulator_config + config.simulator_config
@@ -132,11 +139,8 @@ def mergeDefaults(config, defaults) {
     config.uq = defaults.uq + (config.uq ?: [:])
     if( config.analysis )
         config.analysis = [levels: defaults.analysis.levels] + config.analysis + [figures: (config.analysis.figures ?: []).collect { (defaults.analysis.plot_options[it.plot] ?: [:]) + it }]
-    def sampling_config = mergeSampling(config.surrogate.sampling, defaults.sampling)
-    config.surrogate = defaults.surrogate + config.surrogate + [
-        pce_opts: defaults.surrogate.pce_opts + (config.surrogate.pce_opts ?: [:]),
-        gp_opts: defaults.surrogate.gp_opts + (config.surrogate.gp_opts ?: [:])
-    ]
+    def sampling_config = mergeSamplingConfig(config.surrogate.sampling, defaults.sampling)
+    config.surrogate = mergeSurrogateConfig(config.surrogate, defaults.surrogate)
     def surrogate_config = config.surrogate.findAll { k, v -> k != 'sampling' }
     return [config, surrogate_config, sampling_config]
 }

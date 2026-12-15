@@ -1,0 +1,43 @@
+name: null
+
+uncertain_parameters:
+  rock_data:
+    Buntsandstein:
+      - porosity
+      - density
+    Host_rock:
+      - porosity
+      - density
+    Rotliegend:
+      - porosity
+      - density
+  nuclide_water_diffusivity_data:
+    Buntsandstein:
+      - I-129
+    Host_rock:
+      - I-129
+    Rotliegend:
+      - I-129
+
+surrogate:
+  type: pce
+  output_qoi: I-129Flux
+  z_interest:
+    - Host_rock_top
+    - Host_rock_bottom
+  t_interest: null
+  qoi:
+    unit: mol/(m² year)
+    factor: 3.15576e+10  # raw flux in (mol/L)*(m/s) times 1000 L/m3 times 31557600 s/year
+    signed: true
+    floor: 1.0e-20
+  transform: null
+  pce_opts:
+    q_norm: 0.6
+    degree: [3, 4, 5]
+  validation:
+    quantiles: [5, 50, 95]
+    bootstrap:
+      n_boot: 2000
+      seed: 0
+      level: 95

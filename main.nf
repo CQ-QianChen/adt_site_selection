@@ -5,13 +5,13 @@ include { COMMUNICATION_SDH } from './modules/communication_sdh.nf'
 include { COMMUNICATION_NTD } from './modules/communication_ntd.nf'
 include { SAMPLING; SAMPLING as SAMPLING_TRAINING; SAMPLING as SAMPLING_VALIDATION } from './modules/sampling.nf'
 include { MODEL; MODEL_ENSEMBLE; MODEL_ENSEMBLE as MODEL_TRAINING; MODEL_ENSEMBLE as MODEL_VALIDATION } from './modules/model.nf'
-include { SURROGATE } from './modules/surrogate.nf'
+include { SURROGATE_TRAIN; SURROGATE_TRAIN_VALIDATE } from './modules/surrogate.nf'
 include { SENSITIVITY } from './modules/sensitivity.nf'
 include { PROPAGATION } from './modules/propagation.nf'
 include { ANALYSIS } from './modules/analysis.nf'
 include { REPORT; COMPARE } from './modules/report.nf'
 include { SYNC } from './modules/sync.nf'
-include { mergeDefaults; scenarioDir; resolveEngine; modelResults; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
+include { mergeScenarioConfig; mergeSurrogateConfig; scenarioDir; resolveEngine; modelResults; uqHash; analysisHash; analysisFolder; checkThresholds } from './modules/utils.nf'
 
 def defaultsConfig() {
     return [
@@ -122,7 +122,7 @@ workflow scenario {
         error "${params.config_file} needs a name: it names the datastore folder of the scenario"
     def scenario_name = yaml_config.name
 
-    def (scenario_config, surrogate_config, sampling_config) = mergeDefaults(yaml_config, defaultsConfig())
+    def (scenario_config, surrogate_config, sampling_config) = mergeScenarioConfig(yaml_config, defaultsConfig())
 
     // the datastore folder of the scenario: every module publishes into it or one of its subfolders
     def scenario_dir = scenarioDir(scenario_config, scenario_name, projectDir)
@@ -211,21 +211,19 @@ workflow scenario {
             validation_data = MODEL_VALIDATION.out.model_results
         }
 
-        SURROGATE(
+        SURROGATE_TRAIN_VALIDATE(
             "${scenario_dir}/surrogate_models",
+            engine_name,
             surrogate_config,
             scenario_config.uncertain_parameters,
             scenario_name,
-            CREATE_DATASTORE.out.hash8,
-            sampling_config.training,
-            sampling_config.validation,
             COMMUNICATION_SDH.out.geometry,
             COMMUNICATION_SDH.out.rock_data,
             COMMUNICATION_NTD.out.nuclide_water_diffusivity_data,
             training_data,
             validation_data
         )
-        engine = SURROGATE.out.engine
+        engine = SURROGATE_TRAIN_VALIDATE.out.engine
     }
 
     // uq results already in the datastore are not computed again
@@ -307,13 +305,13 @@ workflow communication_sdh {
     )
 }
 
-// nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml --input_dir scratch --outdir scratch
+// nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml --indir scratch --outdir scratch
 workflow communication_ntd {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     COMMUNICATION_NTD(
         params.outdir,
         config.communication_ntd,
-        file("${params.input_dir}/site_data"),
+        file("${params.indir}/site_data"),
         config.communication_sdh.site_name
     )
 }
@@ -333,54 +331,87 @@ workflow communication {
     )
 }
 
-// nextflow run main.nf --step sampling --config_file examples/sampling.yaml --input_dir scratch --outdir scratch
+// nextflow run main.nf --step sampling --config_file examples/sampling.yaml --indir scratch --outdir scratch
 workflow sampling {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     SAMPLING(
         params.outdir,
         config.uncertain_parameters,
         defaultsConfig().sampling + config.sampling,
-        file("${params.input_dir}/geometry"),
-        file("${params.input_dir}/rock_data"),
-        file("${params.input_dir}/nuclide_sorption_data"),
-        file("${params.input_dir}/nuclide_water_diffusivity_data")
+        file("${params.indir}/geometry"),
+        file("${params.indir}/rock_data"),
+        file("${params.indir}/nuclide_sorption_data"),
+        file("${params.indir}/nuclide_water_diffusivity_data")
     )
 }
 
-// nextflow run main.nf --step model --config_file examples/model.yaml --input_dir scratch --outdir scratch
+// nextflow run main.nf --step model --config_file examples/model.yaml --indir scratch --outdir scratch
 workflow model {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     def defaults = defaultsConfig()
     MODEL(
         params.outdir,
         defaults.model + config.model + [project_name: config.name ?: 'model'],
-        file("${params.input_dir}/rock_data"),
-        file("${params.input_dir}/site_data"),
-        file("${params.input_dir}/geometry"),
-        file("${params.input_dir}/nuclide_emitted_energy_data"),
-        file("${params.input_dir}/nuclide_species_data"),
-        file("${params.input_dir}/nuclide_sorption_data"),
-        file("${params.input_dir}/nuclide_water_diffusivity_data"),
+        file("${params.indir}/rock_data"),
+        file("${params.indir}/site_data"),
+        file("${params.indir}/geometry"),
+        file("${params.indir}/nuclide_emitted_energy_data"),
+        file("${params.indir}/nuclide_species_data"),
+        file("${params.indir}/nuclide_sorption_data"),
+        file("${params.indir}/nuclide_water_diffusivity_data"),
         defaults.simulator_config
     )
 }
 
-// nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml --input_dir scratch --sample_file <sample.h5> --outdir scratch
+// nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml --indir scratch --parameter_samples <sample.h5> --outdir scratch
 workflow model_ensemble {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     def defaults = defaultsConfig()
     MODEL_ENSEMBLE(
         params.outdir,
         defaults.model + config.model + [project_name: config.name ?: 'model'],
-        file("${params.input_dir}/rock_data"),
-        file("${params.input_dir}/site_data"),
-        file("${params.input_dir}/geometry"),
-        file("${params.input_dir}/nuclide_emitted_energy_data"),
-        file("${params.input_dir}/nuclide_species_data"),
-        file("${params.input_dir}/nuclide_sorption_data"),
-        file("${params.input_dir}/nuclide_water_diffusivity_data"),
-        file(params.sample_file),
+        file("${params.indir}/rock_data"),
+        file("${params.indir}/site_data"),
+        file("${params.indir}/geometry"),
+        file("${params.indir}/nuclide_emitted_energy_data"),
+        file("${params.indir}/nuclide_species_data"),
+        file("${params.indir}/nuclide_sorption_data"),
+        file("${params.indir}/nuclide_water_diffusivity_data"),
+        file(params.parameter_samples),
         defaults.simulator_config + config.simulator_config
+    )
+}
+
+// nextflow run main.nf --step surrogate_train --config_file examples/surrogate_train.yaml --indir scratch --training_data <results.h5> --outdir scratch
+workflow surrogate_train {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    SURROGATE_TRAIN(
+        "${params.outdir}/surrogate_models",
+        'engine',
+        mergeSurrogateConfig(config.surrogate, defaultsConfig().surrogate),
+        config.uncertain_parameters,
+        config.name ?: 'surrogate',
+        file("${params.indir}/geometry"),
+        file("${params.indir}/rock_data"),
+        file("${params.indir}/nuclide_water_diffusivity_data"),
+        file(params.training_data)
+    )
+}
+
+// nextflow run main.nf --step surrogate_train_validate --config_file examples/surrogate_train_validate.yaml --indir scratch --training_data <results.h5> --validation_data <results.h5> --outdir scratch
+workflow surrogate_train_validate {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    SURROGATE_TRAIN_VALIDATE(
+        "${params.outdir}/surrogate_models",
+        'engine',
+        mergeSurrogateConfig(config.surrogate, defaultsConfig().surrogate),
+        config.uncertain_parameters,
+        config.name ?: 'surrogate',
+        file("${params.indir}/geometry"),
+        file("${params.indir}/rock_data"),
+        file("${params.indir}/nuclide_water_diffusivity_data"),
+        file(params.training_data),
+        file(params.validation_data)
     )
 }
 
@@ -401,6 +432,10 @@ workflow {
         model()
     else if( params.step == 'model_ensemble' )
         model_ensemble()
+    else if( params.step == 'surrogate_train' )
+        surrogate_train()
+    else if( params.step == 'surrogate_train_validate' )
+        surrogate_train_validate()
     else if( params.step )
         error "unknown step: ${params.step}"
     else
