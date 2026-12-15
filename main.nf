@@ -4,7 +4,7 @@ include { CREATE_DATASTORE } from './modules/create_datastore.nf'
 include { COMMUNICATION_SDH } from './modules/communication_sdh.nf'
 include { COMMUNICATION_NTD } from './modules/communication_ntd.nf'
 include { SAMPLING as SAMPLING_TRAINING; SAMPLING as SAMPLING_VALIDATION } from './modules/sampling.nf'
-include { MODEL as MODEL_TRAINING; MODEL as MODEL_VALIDATION } from './modules/model.nf'
+include { MODEL; MODEL_ENSEMBLE; MODEL_ENSEMBLE as MODEL_TRAINING; MODEL_ENSEMBLE as MODEL_VALIDATION } from './modules/model.nf'
 include { SURROGATE } from './modules/surrogate.nf'
 include { SENSITIVITY } from './modules/sensitivity.nf'
 include { PROPAGATION } from './modules/propagation.nf'
@@ -298,39 +298,75 @@ workflow sync_datastore {
     SYNC("${projectDir}/datastore", params.zenodo_record, params.zenodo_url, params.model_results)
 }
 
-// nextflow run main.nf --step communication_sdh --config_file examples/communication_sdh.yaml
+// nextflow run main.nf --step communication_sdh --config_file examples/communication_sdh.yaml --outdir scratch
 workflow communication_sdh {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     COMMUNICATION_SDH(
-        params.outdir ?: "${projectDir}/scratch/communication_sdh",
+        params.outdir,
         defaultsConfig().communication_sdh + config.communication_sdh
     )
 }
 
-// nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml --input_dir scratch/communication_sdh
+// nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml --input_dir scratch --outdir scratch
 workflow communication_ntd {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
     COMMUNICATION_NTD(
-        params.outdir ?: "${projectDir}/scratch/communication_ntd",
+        params.outdir,
         config.communication_ntd,
         file("${params.input_dir}/site_data"),
         config.communication_sdh.site_name
     )
 }
 
-// nextflow run main.nf --step communication --config_file examples/communication.yaml
+// nextflow run main.nf --step communication --config_file examples/communication.yaml --outdir scratch
 workflow communication {
     def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
-    def outdir = params.outdir ?: "${projectDir}/scratch/communication"
     COMMUNICATION_SDH(
-        outdir,
+        params.outdir,
         defaultsConfig().communication_sdh + config.communication_sdh
     )
     COMMUNICATION_NTD(
-        outdir,
+        params.outdir,
         config.communication_ntd,
         COMMUNICATION_SDH.out.site_data,
         config.communication_sdh.site_name
+    )
+}
+
+// nextflow run main.nf --step model --config_file examples/model.yaml --input_dir scratch --outdir scratch
+workflow model {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    def defaults = defaultsConfig()
+    MODEL(
+        params.outdir,
+        defaults.model + config.model + [project_name: config.name ?: 'model'],
+        file("${params.input_dir}/rock_data"),
+        file("${params.input_dir}/site_data"),
+        file("${params.input_dir}/geometry"),
+        file("${params.input_dir}/nuclide_emitted_energy_data"),
+        file("${params.input_dir}/nuclide_species_data"),
+        file("${params.input_dir}/nuclide_sorption_data"),
+        file("${params.input_dir}/nuclide_water_diffusivity_data"),
+        defaults.simulator_config
+    )
+}
+
+// nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml --input_dir scratch --sample_file <sample.h5> --outdir scratch
+workflow model_ensemble {
+    def config = new groovy.yaml.YamlSlurper().parseText(file(params.config_file).text) as Map
+    def defaults = defaultsConfig()
+    MODEL_ENSEMBLE(
+        params.outdir,
+        defaults.model + config.model + [project_name: config.name ?: 'model'],
+        file("${params.input_dir}/rock_data"),
+        file("${params.input_dir}/site_data"),
+        file("${params.input_dir}/geometry"),
+        file("${params.input_dir}/nuclide_emitted_energy_data"),
+        file("${params.input_dir}/nuclide_species_data"),
+        file("${params.input_dir}/nuclide_sorption_data"),
+        file("${params.input_dir}/nuclide_water_diffusivity_data"),
+        file(params.sample_file),
+        defaults.simulator_config + config.simulator_config
     )
 }
 
@@ -345,6 +381,10 @@ workflow {
         communication_ntd()
     else if( params.step == 'communication' )
         communication()
+    else if( params.step == 'model' )
+        model()
+    else if( params.step == 'model_ensemble' )
+        model_ensemble()
     else if( params.step )
         error "unknown step: ${params.step}"
     else
