@@ -13,7 +13,7 @@
 version: 1
 metadata:
   content_hash:
-    linux-64: 4bc0df80debf13eead8a10ab6e3b56ff35cbc291051668a667c44f539c7e6292
+    linux-64: 5e65c66288872f1db86a06053e0598ff99289d729de8c41852d9ae77442593f2
   channels:
   - url: conda-forge
     used_env_vars: []
@@ -49,15 +49,15 @@ package:
   category: main
   optional: false
 - name: ca-certificates
-  version: 2026.10.23
+  version: 2026.11.20
   manager: conda
   platform: linux-64
   dependencies:
     __unix: ''
-  url: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.10.23-hbd8a1cb_0.conda
+  url: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
   hash:
-    md5: 3fd02989038a1e1cee627c14c2d73f29
-    sha256: 95619b9c1184be7175392eeb0ee7eeb5ccf25d280951f4225f2d62e725790be3
+    md5: 05f63e1cbcb57e737619f989a2b8c8b3
+    sha256: 8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1
   category: main
   optional: false
 - name: ld_impl_linux-64
@@ -74,16 +74,16 @@ package:
   category: main
   optional: false
 - name: libexpat
-  version: 2.9.0
+  version: 2.11.0
   manager: conda
   platform: linux-64
   dependencies:
     __glibc: '>=2.17,<3.0.a0'
     libgcc: '>=15'
-  url: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.9.0-hd2095e1_0.conda
+  url: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda
   hash:
-    md5: 317ecabe4a58b3068c7958dc5eb89e43
-    sha256: 7b930a8b6bc6553cb754b4977a11f9c862c719a652fc2d128d89270992ce8beb
+    md5: 47c5c4a042f288a54654ebe79bafd1b3
+    sha256: f81a13d80aa62aa6cba1ab54cce5262eea4f2a05979a0c35d0fe979f0ea94600
   category: main
   optional: false
 - name: libffi
@@ -106,10 +106,10 @@ package:
   dependencies:
     __glibc: '>=2.17,<3.0.a0'
     _openmp_mutex: '>=4.5'
-  url: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda
+  url: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
   hash:
-    md5: 735629b400b70eeab21a2ba8f5b1c2ce
-    sha256: e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea
+    md5: 0301913580532546d44d35f917044f76
+    sha256: 95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618
   category: main
   optional: false
 - name: libgomp
@@ -118,23 +118,23 @@ package:
   platform: linux-64
   dependencies:
     __glibc: '>=2.17,<3.0.a0'
-  url: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda
+  url: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
   hash:
-    md5: d904c7ddd95e026254b4b80808ee9e12
-    sha256: 92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758
+    md5: 67bdb8e76d3bec81156cb2c710969894
+    sha256: 66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd
   category: main
   optional: false
 - name: liblzma
-  version: 5.8.3
+  version: 5.8.5
   manager: conda
   platform: linux-64
   dependencies:
     __glibc: '>=2.17,<3.0.a0'
-    libgcc: '>=14'
-  url: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.3-hb03c661_1.conda
+    libgcc: '>=15'
+  url: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda
   hash:
-    md5: 1390b7c5ac0b1d8e447bc5efa6d3c8c2
-    sha256: 9787df8c22a59c9a70d3e5a10db9ad663485e75e9ccc3f09bd092cb7b95e0dab
+    md5: 80a9f8c93cdc9aa695506875239d04b7
+    sha256: 1c8eed71afb44eb91bb021853327bf9ae32d42087cb099a2af129000b1cebabb
   category: main
   optional: false
 - name: libnsl
@@ -164,17 +164,17 @@ package:
   category: main
   optional: false
 - name: libsqlite
-  version: 3.54.1
+  version: 3.55.0
   manager: conda
   platform: linux-64
   dependencies:
     __glibc: '>=2.17,<3.0.a0'
     libgcc: '>=15'
     libzlib: '>=1.3.2,<2.0a0'
-  url: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.54.1-h0737f62_101.conda
+  url: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-h0737f62_100.conda
   hash:
-    md5: 36e097bf5f1e0699e88c8ac801f2dc65
-    sha256: c294029f893d05286f1061bbab85b820f1eea73dd859af4bcc619197bcc34810
+    md5: 58aa278e4b324ff08a42ddb01ced45bd
+    sha256: bd0b15ef6da53c7ab1e762a19ed5ac97b24e25bc6034d5f13c011444fb375b23
   category: main
   optional: false
 - name: libuuid
@@ -209,10 +209,10 @@ package:
   platform: linux-64
   dependencies:
     __glibc: '>=2.17,<3.0.a0'
-  url: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-h25fd6f3_3.conda
+  url: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
   hash:
-    md5: 0de0122d9570a8ab637c6b73db268389
-    sha256: eb8a0db0aa570124f7d2a93d7c7f596e3390df5e047818d873baad32985fc736
+    md5: 81a4f5e446f547da7bdf1f5317e48c1b
+    sha256: 0b0ff174da9faea7d76cbb844cc6bc566a1bb2ab7a03d1d4d2959ea984d247c3
   category: main
   optional: false
 - name: ncurses
@@ -243,19 +243,19 @@ package:
   category: main
   optional: false
 - name: packaging
-  version: '26.3'
+  version: '26.4'
   manager: conda
   platform: linux-64
   dependencies:
-    python: '>=3.9'
-  url: https://conda.anaconda.org/conda-forge/noarch/packaging-26.3-pyhc364b38_0.conda
+    python: '>=3.10'
+  url: https://conda.anaconda.org/conda-forge/noarch/packaging-26.4-pyhc364b38_0.conda
   hash:
-    md5: 936687ed80f295a1f5dbcf8bd34c252c
-    sha256: c432626b16768b8dab228bfb706f7060c2d462a21c516d240f68f2f902b5a044
+    md5: df83250ef4f2a8c4ed3a3fea9f13f96f
+    sha256: 168392f26ecbcf0156efa425ac730d19466ccffad55b15cb90b7f19683b18a31
   category: main
   optional: false
 - name: pip
-  version: 26.2.2
+  version: 26.3.1
   manager: conda
   platform: linux-64
   dependencies:
@@ -263,10 +263,10 @@ package:
     python: '>=3.11,<3.13.0a0'
     setuptools: ''
     wheel: ''
-  url: https://conda.anaconda.org/conda-forge/noarch/pip-26.2.2-pyh8b19718_2.conda
+  url: https://conda.anaconda.org/conda-forge/noarch/pip-26.3.1-pyh8b19718_0.conda
   hash:
-    md5: 475fb40617684d16415f574187bc974b
-    sha256: 27543e132e4f80285e638a08d6d90de631227186ba96901e1e069fa587d9e62f
+    md5: b1f30a236b30e3fa02df7e1d98d0038d
+    sha256: 9503096f2f7929539faf0239649aab63942c7b3cc778a54aee47ae4ac5dc4773
   category: main
   optional: false
 - name: python
@@ -306,10 +306,10 @@ package:
     __glibc: '>=2.17,<3.0.a0'
     libgcc: '>=15'
     ncurses: '>=6.6,<7.0a0'
-  url: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-hd6e31c0_1.conda
+  url: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda
   hash:
-    md5: 69c01c781e7c8190bbdaf79e3848c5ca
-    sha256: 01b3fe073a66e321970d09e04b388708f8cbdca5cdfbfcb7c9eeb470ad10383d
+    md5: 2a6fecc9661378a6a5d79e8df9e2ed19
+    sha256: ccbf9d768e84148486f7145aafb4c2ded28c8ce507530b48df17a52a9167a9fb
   category: main
   optional: false
 - name: setuptools
@@ -475,28 +475,28 @@ package:
   category: main
   optional: false
 - name: astropy
-  version: 8.0.2
+  version: 8.0.3
   manager: pip
   platform: linux-64
   dependencies:
-    astropy-iers-data: '>=0.2026.9.28.0.59.37'
+    astropy-iers-data: '>=0.2026.10.19.0.52.1'
     numpy: '>=2.0'
     packaging: '>=25.0'
     pyerfa: '>=2.0.1.3'
     pyyaml: '>=6.0.0'
-  url: https://files.pythonhosted.org/packages/42/c2/0e9849f6591dd113a1f217e061a9be1de766819bc076c7c7c8cb24851432/astropy-8.0.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  url: https://files.pythonhosted.org/packages/67/f4/8bf2d9d66da3f5fb15e8f1df588dbcd981932e99b3681b95222b177ae03a/astropy-8.0.3-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   hash:
-    sha256: 000d6998bcf4f097257b3776f29f1dafde0967bf1b091edbad95df564eee4eea
+    sha256: 9ca5ea49d7146fdbf53bb9052a01362f33314a102d8af412874c14e935a7e9ee
   category: main
   optional: false
 - name: astropy-iers-data
-  version: 0.2026.11.16.0.37.44
+  version: 0.2026.12.14.0.39.43
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/fa/64/cf3bf8245ae6a097d9fea257e47f316aff29fdcbf30826c3b6975abd6465/astropy_iers_data-0.2026.11.16.0.37.44-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/83/9e/f388124cf9997a2dc77183ad6676851f469aac3d3c67c5822d5d4326b447/astropy_iers_data-0.2026.12.14.0.39.43-py3-none-any.whl
   hash:
-    sha256: d03727dbe5557aae55f18d795abf92e3d8b5291817d4814486e8d6635ed9f226
+    sha256: cb95ac07bebb369855afcaeaf2172149be40968bd0f8f7e4f2b4edbc72069bb3
   category: main
   optional: false
 - name: asttokens
@@ -531,18 +531,6 @@ package:
     sha256: d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9
   category: main
   optional: false
-- name: bleach
-  version: 6.4.0
-  manager: pip
-  platform: linux-64
-  dependencies:
-    tinycss2: '>=1.1.0'
-    webencodings: '*'
-  url: https://files.pythonhosted.org/packages/58/9d/40b6267367182187139a4000b82a3b287d84d745bccd808e75d916920e9d/bleach-6.4.0-py3-none-any.whl
-  hash:
-    sha256: 4b6b6a54fff2e69a3dde9d21cc6301220bee3c3cb792187d11403fd795031081
-  category: main
-  optional: false
 - name: bokeh
   version: 3.10.2
   manager: pip
@@ -562,13 +550,13 @@ package:
   category: main
   optional: false
 - name: certifi
-  version: 2026.10.23
+  version: 2026.11.20
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/32/d1/a3652fe2c19134d0d15922177821d863cbd7e842d53a21bbe7e8e3a1b5ac/certifi-2026.10.23-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl
   hash:
-    sha256: e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1
+    sha256: 7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
   category: main
   optional: false
 - name: cffi
@@ -583,13 +571,13 @@ package:
   category: main
   optional: false
 - name: charset-normalizer
-  version: 3.5.2
+  version: 3.5.3
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/7f/c5/38806a25ab5e65fc178f39affeda20858efafede2fce1ffc2556cfc9fe73/charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  url: https://files.pythonhosted.org/packages/67/92/6db11254f4009dd980e17473a0ee4a4b54945df4d8346af4bef8999ab85a/charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
   hash:
-    sha256: 3d31298449090ab8d47b7b1b2a555ff73cac7ed438a08b7ac160980c7ebed649
+    sha256: e5e4785d8a0adeadfbdf75f4efc357911842674651cbafd7e97f69b11ec3cbc6
   category: main
   optional: false
 - name: click
@@ -603,26 +591,26 @@ package:
   category: main
   optional: false
 - name: cloudpickle
-  version: 3.1.2
+  version: 3.1.3
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/88/39/799be3f2f0f38cc727ee3b4f1445fe6d5e4133064ec2e4115069418a5bb6/cloudpickle-3.1.2-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/a4/42/3b121b42b114919ffc6195a81c1c7065a465f62f46477fbdb87a07699e51/cloudpickle-3.1.3-py3-none-any.whl
   hash:
-    sha256: 9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a
+    sha256: 1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb
   category: main
   optional: false
 - name: cmcrameri
-  version: '1.10'
+  version: 2.0.2
   manager: pip
   platform: linux-64
   dependencies:
     matplotlib: '*'
     numpy: '*'
     packaging: '*'
-  url: https://files.pythonhosted.org/packages/83/17/24e1d6d7a882a15fed5dcf7528891c9782613fd9a2ebe1bb426f4f1ef581/cmcrameri-1.10-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/02/77/5b99f4c5c09bf70c5a5b187c99b847843014382c6eca1b1bbe7a174a22ef/cmcrameri-2.0.2-py3-none-any.whl
   hash:
-    sha256: 0ccc9970fe35d74543bb8aeca5a5a97d8a09de71d2237d1bb714c9968cc2018d
+    sha256: 8b066c1292e31e77e9e67e937674f87d90f78f809e0acf8b1402b991f42cbb79
   category: main
   optional: false
 - name: cmocean
@@ -680,7 +668,7 @@ package:
   category: main
   optional: false
 - name: cyclopts
-  version: 5.5.2
+  version: 5.7.6
   manager: pip
   platform: linux-64
   dependencies:
@@ -688,9 +676,9 @@ package:
     docstring-parser: '>=0.15,<4.0'
     rich: '>=13.6.0'
     rich-rst: '>=2.0.1,<3'
-  url: https://files.pythonhosted.org/packages/7a/b2/be66b75ce0a3ccc7aa3601c9e7f9cd0fbad4301183fc7105c6b9faebeaeb/cyclopts-5.5.2-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/4a/dd/7d48672ff4fabc8fe51e05575cf47b75cbef640c6fed37f1f9cdd1028ab6/cyclopts-5.7.6-py3-none-any.whl
   hash:
-    sha256: 4fbe863ebace1c65dafc6520c82217915b103d27fbd1d8fcd168f2abcca3a12a
+    sha256: 739ee42152431ec39e1611e3d36f75338a4a217fd78891c0aed95985a62eea7b
   category: main
   optional: false
 - name: defusedxml
@@ -766,13 +754,13 @@ package:
   category: main
   optional: false
 - name: fonttools
-  version: 4.68.0
+  version: 4.69.1
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/7f/58/fe13db71e3f5a020c6875f349806e84f7550f3f24cb3cdbabdd693968b1d/fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  url: https://files.pythonhosted.org/packages/ba/5e/f81d7eb69048a5216b28b32f24c85f4ec6d3502cef7e2ebcb968b6a8e1fb/fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
-    sha256: 3edce69ecdefa73ab1041901ca22eefed6ebb93a77bc77e889d940479f25bf7d
+    sha256: b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118
   category: main
   optional: false
 - name: fqdn
@@ -827,17 +815,17 @@ package:
   category: main
   optional: false
 - name: idna
-  version: '3.20'
+  version: '3.22'
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl
   hash:
-    sha256: ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
+    sha256: 31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
   category: main
   optional: false
 - name: imagehash
-  version: 4.3.2
+  version: 5.0.3
   manager: pip
   platform: linux-64
   dependencies:
@@ -845,9 +833,9 @@ package:
     pillow: '*'
     pywavelets: '*'
     scipy: '*'
-  url: https://files.pythonhosted.org/packages/31/2c/5f0903a53a62029875aaa3884c38070cc388248a2c1b9aa935632669e5a7/ImageHash-4.3.2-py2.py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/9a/9d/2adf8289d774cabec50f19994bf5a5662c227c74c6f408176cfd20be94f6/imagehash-5.0.3-py2.py3-none-any.whl
   hash:
-    sha256: 02b0f965f8c77cd813f61d7d39031ea27d4780e7ebcad56c6cd6a709acc06e5f
+    sha256: cd6ccb08e7fb16759444ec6071e468028be82e8c50f01d980ccc5f5f6acac568
   category: main
   optional: false
 - name: imageio
@@ -873,7 +861,7 @@ package:
   category: main
   optional: false
 - name: ipython
-  version: 9.18.1
+  version: 9.19.1
   manager: pip
   platform: linux-64
   dependencies:
@@ -886,20 +874,20 @@ package:
     pygments: '>=2.14.0'
     stack-data: '>=0.6.0'
     traitlets: '>=5.13.0'
-  url: https://files.pythonhosted.org/packages/bb/1c/91da4a1c541b75e97eb99d09c6a9b0534de55bb4a466669d1170e39b915c/ipython-9.18.1-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/06/1f/e56e6060d8607af0ef806d026914dd8e9ba77c8abd633eef94ce6d9eb529/ipython-9.19.1-py3-none-any.whl
   hash:
-    sha256: 997ce9140d374531a61069c70c0f9ef299d6dd3559ea0f94b8af589726e3c1d5
+    sha256: 06158707d8bb83f0bb0f03cc358de185dcf2fe99187bbce03e9971c22616a7c5
   category: main
   optional: false
 - name: ipython-pygments-lexers
-  version: 1.1.1
+  version: 1.2.0
   manager: pip
   platform: linux-64
   dependencies:
-    pygments: '*'
-  url: https://files.pythonhosted.org/packages/d9/33/1f075bf72b0b747cb3288d011319aaf64083cf2efef8354174e3ed4540e2/ipython_pygments_lexers-1.1.1-py3-none-any.whl
+    pygments: '>=2.14'
+  url: https://files.pythonhosted.org/packages/af/01/dcd28874ec2754588980cba7d957322b08e1ce916373353fa9a41433a979/ipython_pygments_lexers-1.2.0-py3-none-any.whl
   hash:
-    sha256: a9462224a505ade19a605f71f8fa63c2048833ce50abc86768a0d81d876dc81c
+    sha256: 6e3bff09c54a4f39050fcf99b4da5e07442831ba14cd1d1537728adf5222ad1f
   category: main
   optional: false
 - name: ipywidgets
@@ -929,14 +917,14 @@ package:
   category: main
   optional: false
 - name: jedi
-  version: 0.20.1
+  version: 0.20.2
   manager: pip
   platform: linux-64
   dependencies:
     parso: '>=0.8.7,<0.9.0'
-  url: https://files.pythonhosted.org/packages/be/c7/71eb0d51cdcbb63b857c931aa4e9218b078b5d9f8ecd383b234f28fe7b0f/jedi-0.20.1-py2.py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/23/e3/9128c281649c71379718df4f3bf56ab9963a328a51ced875182047fb3e92/jedi-0.20.2-py2.py3-none-any.whl
   hash:
-    sha256: 0fb16d86c4a4c73c37ba518c77419975e30fcc620658a8d14fbb5720cdd34142
+    sha256: cd9f187fc3e25f7ebe0f512b436369db1f9d8b7c242a0b23159a7c0fd012fb1b
   category: main
   optional: false
 - name: jinja2
@@ -1062,7 +1050,7 @@ package:
   category: main
   optional: false
 - name: jupyter-server
-  version: 2.21.1
+  version: 2.21.2
   manager: pip
   platform: linux-64
   dependencies:
@@ -1083,9 +1071,9 @@ package:
     tornado: '>=6.2.0'
     traitlets: '>=5.6.0'
     websocket-client: '>=1.7'
-  url: https://files.pythonhosted.org/packages/1d/39/91bc08650cc8e3efeb7a83c25e20ebddcc9b70d28b4eb6f51a4fb55da7a4/jupyter_server-2.21.1-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/79/70/390817391fe888b54364fbeba07531199059e371190cd962a01b4992030c/jupyter_server-2.21.2-py3-none-any.whl
   hash:
-    sha256: 2a6467606af7dbae2e7e31640030025969e15db6a649eae334af90415dc71dca
+    sha256: 233951885b2dc78dc7fc7bb1be9729ba7008d8209f8e0fd131b212c46746ed15
   category: main
   optional: false
 - name: jupyter-server-proxy
@@ -1135,7 +1123,7 @@ package:
   category: main
   optional: false
 - name: jupytext
-  version: 1.19.6
+  version: 1.19.8
   manager: pip
   platform: linux-64
   dependencies:
@@ -1144,9 +1132,9 @@ package:
     nbformat: '*'
     packaging: '*'
     pyyaml: '*'
-  url: https://files.pythonhosted.org/packages/70/c3/c4eff5bdbe79b688dda8f06f2b66dbcf9a483cf660e5ced0b2dd5c21623d/jupytext-1.19.6-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/af/31/fa69357e2409ecc9b25ef1de08b4ec6e4243d8a5a73c89a95fd5f8d04c88/jupytext-1.19.8-py3-none-any.whl
   hash:
-    sha256: eb725d66841f1a91707bdcf4703b194a53151a060ecb3fd31d78139cc9ec090a
+    sha256: b79a6d27cb865a10a8301745cd8bafe97efd8f7e2bd06f05598ec10d805ab13b
   category: main
   optional: false
 - name: kiwisolver
@@ -1180,13 +1168,13 @@ package:
   category: main
   optional: false
 - name: lxml
-  version: 6.1.3
+  version: 6.2.1
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/0a/20/e022dbc6b4753a9bc9fc5fb28a27163430c1731b9913997f6544c1b2518c/lxml-6.1.3-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl
+  url: https://files.pythonhosted.org/packages/34/63/2a5d801dd93a07a04e68fa90dd6ea666c4137607600bc2f4cd341f6be1d0/lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl
   hash:
-    sha256: 909f4e927bb051f7740d6367285fc60cdcfdaf0258c2dba4ff5ba7eadadc250c
+    sha256: 0871dd64bfd2e230a8ed6d05edcd94add024f8449f973a19dfec53708917ffc8
   category: main
   optional: false
 - name: markdown-it-py
@@ -1314,23 +1302,23 @@ package:
   category: main
   optional: false
 - name: multidict
-  version: 7.2.1
+  version: 7.3.0
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/43/50/6bd8600b4843f0a9d939e0cc0f4160f4c727bd6c69e4f7e294a1caa93db8/multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  url: https://files.pythonhosted.org/packages/33/56/f6f2a1996080f89ccd4390efc4ef9e51b4ddb3aa9b537684c42fb2f8bbb0/multidict-7.3.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   hash:
-    sha256: 1fb8c1a3480c130c3a6422d5f16f3cad6552bf08c2089dd288ba7134649183b5
+    sha256: 74345602d05f983cf0aace8a92f5bb47a33c4f3a7a5db57dbfe46850ec75b5b5
   category: main
   optional: false
 - name: narwhals
-  version: 2.28.0
+  version: 2.31.0
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/cf/82/8ef9c7e0f50493307a49c09cfa7f00c5a778b6d1921f7b2dabe1d3a5809e/narwhals-2.28.0-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl
   hash:
-    sha256: 1f69d6385ec30e2fa6e1fdeb37c562ecabd0f713f6f3e3b58a668c5c9df9567f
+    sha256: 0c24d825592f8dee23e9fc869d7a129456481f6e7708def3091d04f68efafde6
   category: main
   optional: false
 - name: nbclient
@@ -1348,12 +1336,11 @@ package:
   category: main
   optional: false
 - name: nbconvert
-  version: 7.17.2
+  version: 7.18.0
   manager: pip
   platform: linux-64
   dependencies:
     beautifulsoup4: '*'
-    bleach: '!=5.0.0'
     defusedxml: '*'
     jinja2: '>=3.0'
     jupyter-core: '>=4.7'
@@ -1366,9 +1353,10 @@ package:
     pandocfilters: '>=1.4.1'
     pygments: '>=2.4.1'
     traitlets: '>=5.1'
-  url: https://files.pythonhosted.org/packages/81/fd/a8d457af68848a8e5c12dd1d84ff35c415db471af78280e0703db4efbb12/nbconvert-7.17.2-py3-none-any.whl
+    turbohtml: '>=1.16.1'
+  url: https://files.pythonhosted.org/packages/5c/3d/cb2692e9c8a7ea4207586c71ab62077365ca0a4db4d7da989b2db899a7fc/nbconvert-7.18.0-py3-none-any.whl
   hash:
-    sha256: 6a143c11c00bf831604da4b1be4347d36ea52367057eb920135d69bc2862fed2
+    sha256: c4162cfa558ac93d9db35accbb5cf0519ec535e68815330a0953223fea8ed46d
   category: main
   optional: false
 - name: nbformat
@@ -1461,15 +1449,15 @@ package:
   category: main
   optional: false
 - name: pandas
-  version: 3.1.1
+  version: 3.1.2
   manager: pip
   platform: linux-64
   dependencies:
     numpy: '>=2.0.2'
     python-dateutil: '>=2.9.0'
-  url: https://files.pythonhosted.org/packages/0b/b6/f9c0c52f7a2fcd828e336dd143001b0bcbc1276c90187dfa104458528e2e/pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+  url: https://files.pythonhosted.org/packages/b3/23/bbcf4ce35c6d19c4b124a988bb7826ce524725468c714e2c25509809cecc/pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
   hash:
-    sha256: 028490c8ac2e03e18c9b08b7f3612e149b03570209bcf741d23833a7a5377ab2
+    sha256: fd9db4e343bdea7949c1daa8c532839ebf3ab00176b435b51cd8528af1e3d045
   category: main
   optional: false
 - name: pandocfilters
@@ -1502,13 +1490,13 @@ package:
   category: main
   optional: false
 - name: parso
-  version: 0.8.7
+  version: 0.8.8
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/99/5d/8268b644392ee874ee82a635cd0df1773de230bde356c38de28e298392cc/parso-0.8.7-py2.py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/3f/fc/0a927d03596f10033d4c46170e06428475e2c805dcd374c1ddb605c561cf/parso-0.8.8-py2.py3-none-any.whl
   hash:
-    sha256: a8926eb2a1b915486941fdbd31e86a4baf88fe8c210f25f2f35ecec5b574ca1c
+    sha256: 240c5454e1bd2bcde472260640c1bd2ca64ca208f9e774296275fe9ee231b98c
   category: main
   optional: false
 - name: pexpect
@@ -1547,13 +1535,13 @@ package:
   category: main
   optional: false
 - name: platformdirs
-  version: 4.14.5
+  version: 4.15.1
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/7c/ae/ecbbbfd0e4343a6a521d49b3c8656fb4643dee2a4f6eaf941cf3280391a8/platformdirs-4.14.5-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/7f/ce/807b8c140698bef8dcd0d878ac05772db37971ba7c31f735aaba62632987/platformdirs-4.15.1-py3-none-any.whl
   hash:
-    sha256: 8e778c6fa421516f4d3369449f8df3b0e1b72c0e0005fe88e3ec772d0a14e750
+    sha256: 0240841bd188c9faa801d410c660650f3996f9e88c630ac94a3e7d9649f0b630
   category: main
   optional: false
 - name: pluggy
@@ -1580,13 +1568,13 @@ package:
   category: main
   optional: false
 - name: prometheus-client
-  version: 0.26.0
+  version: 0.27.0
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/eb/a3/b69efbf4143b5b9859b977770bbbabcc2796b702fa69dc40271e45cd5a56/prometheus_client-0.26.0-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/05/34/796475cef46aab6d8090366a4a1518d3c4c4c468eeb1623c080198499603/prometheus_client-0.27.0-py3-none-any.whl
   hash:
-    sha256: fa93d06737aa02bacd05794768508bb97d2fbee28cb3bca04eaae92f0ca953d6
+    sha256: 1698cdc725dec6256cc9e7080217907ac8dd6cc7fa580eefd11af72c9db10b78
   category: main
   optional: false
 - name: prompt-toolkit
@@ -1621,13 +1609,13 @@ package:
   category: main
   optional: false
 - name: psygnal
-  version: 0.16.1
+  version: 0.17.0
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/2d/82/bcca742df84341658bc1051722cd346cd9a85f3bd87e83fc2b18c636e3a2/psygnal-0.16.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  url: https://files.pythonhosted.org/packages/3e/fe/eccb12a0fd5636e894a943f541fe0a632904ec5b6c300c6296cffcf95665/psygnal-0.17.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   hash:
-    sha256: c48c6d80a34653e65d0da6a15aac44a59a39e28851c15304c4a8dc7d213948b2
+    sha256: 54c37ef5ca6be1413aa907085dbc2e0cb18e0cc9aa54c8febb2787381be1f470
   category: main
   optional: false
 - name: ptyprocess
@@ -1742,7 +1730,7 @@ package:
   category: main
   optional: false
 - name: pyvista
-  version: 0.49.2
+  version: 0.49.3
   manager: pip
   platform: linux-64
   dependencies:
@@ -1766,9 +1754,9 @@ package:
     trame-pyvista: '*'
     typing-extensions: '>=4.10'
     vtk: '>=9.3.1,<9.4.0 || >9.4.0,<9.4.1 || >9.4.1,<9.8.0'
-  url: https://files.pythonhosted.org/packages/5e/72/0d1da868fc241bb2ab930ff9b802bbc17a1df7e9f36565769a978d052dbf/pyvista-0.49.2-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/1d/9e/97a4cdf09ed21efe9c9af51bc19ddf6ab9ca7fb90ac926e1841e20ff54b8/pyvista-0.49.3-py3-none-any.whl
   hash:
-    sha256: 63f78495b30e146c9d1debeca7fa44c7a3935cc9f9ded8638b809ef955fc167a
+    sha256: 284f09c4b6d8cb2e2042f149a1deefef67adc09cab511535acdd11c1c74f1e63
   category: main
   optional: false
 - name: pyvista-frd-reader
@@ -1840,13 +1828,13 @@ package:
   category: main
   optional: false
 - name: pyyaml
-  version: 6.0.3
+  version: 6.0.5
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/8b/9d/b3589d3877982d4f2329302ef98a8026e7f4443c765c46cfecc8858c6b4b/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+  url: https://files.pythonhosted.org/packages/04/ab/fceba584a2f90d2a598200c932c94f1c2ce6f01290a0b0a4971097e46004/pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   hash:
-    sha256: ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc
+    sha256: 16aa9de7f6e3f71936a4bd131b00fe968a35c5964ae7a2af6395c69686860426
   category: main
   optional: false
 - name: pyzmq
@@ -2042,13 +2030,13 @@ package:
   category: main
   optional: false
 - name: soupsieve
-  version: 4.1.1
+  version: 4.1.5
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/cd/65/7fae69a095696195334a934eab23aeb12e2715e6c3f08025d2f91942750e/soupsieve-4.1.1-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/c5/3b/91a60d8304276888a5f4cbf0430de9d8fe68e5ac15e0721f858d368c4011/soupsieve-4.1.5-py3-none-any.whl
   hash:
-    sha256: 8ff3422dab0b720fb667ee79864d80531a0e57994a13eb701697719ffcb751f6
+    sha256: dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e
   category: main
   optional: false
 - name: stack-data
@@ -2086,46 +2074,35 @@ package:
   category: main
   optional: false
 - name: terminado
-  version: 0.18.1
+  version: 0.19.0
   manager: pip
   platform: linux-64
   dependencies:
     ptyprocess: '*'
     tornado: '>=6.1.0'
-  url: https://files.pythonhosted.org/packages/6a/9e/2064975477fdc887e47ad42157e214526dcad8f317a948dee17e1659a62f/terminado-0.18.1-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/5a/4f/feeca4e73d7b4493f8ba7dad936d0a7f66b6c818320aaa4b4bd66b2b5748/terminado-0.19.0-py3-none-any.whl
   hash:
-    sha256: a4468e1b37bb318f8a86514f65814e1afc977cf29b3992a4500d9dd305dcceb0
-  category: main
-  optional: false
-- name: tinycss2
-  version: 1.5.1
-  manager: pip
-  platform: linux-64
-  dependencies:
-    webencodings: '>=0.4'
-  url: https://files.pythonhosted.org/packages/60/45/c7b5c3168458db837e8ceab06dc77824e18202679d0463f0e8f002143a97/tinycss2-1.5.1-py3-none-any.whl
-  hash:
-    sha256: 3415ba0f5839c062696996998176c4a3751d18b7edaaeeb658c9ce21ec150661
+    sha256: ffaf84487b91737eb0a5e761786b6fdfba1d8f24f7b659c9a1d56bd31050882a
   category: main
   optional: false
 - name: tornado
-  version: 6.6.1
+  version: 6.6.2
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/38/4d/c65ea949a3cdc185f1afac8c337074d4f2d029b48293d2db4d2c3dea4849/tornado-6.6.1-cp311-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
+  url: https://files.pythonhosted.org/packages/58/61/b7357f06f1cc45b0505d2fe0d2c227a4a5ee9b48593c8e3f151794fd6b1b/tornado-6.6.2-cp311-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl
   hash:
-    sha256: 1b6ff57cc69b339f8feb9e7b567b0e0eacb16bfaf234159496623ef7a67ba640
+    sha256: 5fa3f777a5679422e6147a730cc6fec4eb08affc2683716e6e3a297e18b2c4eb
   category: main
   optional: false
 - name: tqdm
-  version: 4.70.1
+  version: 4.70.2
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/62/3b/1be88874b4a3ba59026e1eb28bf3a1e9b56641162e86cbfd38baeb3282d9/tqdm-4.70.2-py3-none-any.whl
   hash:
-    sha256: c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73
+    sha256: 5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e
   category: main
   optional: false
 - name: traitlets
@@ -2275,25 +2252,35 @@ package:
     sha256: 3a68a8457a439c1f2d456bfa1004091116a4c9988503f594fd44e980222773f2
   category: main
   optional: false
+- name: turbohtml
+  version: 1.17.3
+  manager: pip
+  platform: linux-64
+  dependencies: {}
+  url: https://files.pythonhosted.org/packages/d1/21/67e4584e1150502c5dcd3eba026334ddeb2cac58a7f388c1e633fc43696c/turbohtml-1.17.3-cp312-cp312-manylinux_2_28_x86_64.whl
+  hash:
+    sha256: 9e592602f3fa7ce4e126f432a84b0d23e98e07604e4bca55955f120daefc219a
+  category: main
+  optional: false
 - name: typeguard
-  version: 4.6.0
+  version: 4.7.0
   manager: pip
   platform: linux-64
   dependencies:
     typing-extensions: '>=4.14.0'
-  url: https://files.pythonhosted.org/packages/8f/eb/461d5f167b6f5c7d97696f397c82f82e3480e003fce3f0a1cd1dd26e2eb2/typeguard-4.6.0-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/d3/1e/c766744774d5cdf7733f183b52941ca80e201e9f523900aceb00d832bdb1/typeguard-4.7.0-py3-none-any.whl
   hash:
-    sha256: 79878165bb86f2cf5d41d159a0ff1792a796cf496882d2fe1b1c6c7049b9cdd7
+    sha256: 18464521f97ed12123218be0feaa0ede5ec4e55c09ee30ebe3ada7b2266d5674
   category: main
   optional: false
 - name: types-pyyaml
-  version: 6.0.12.20261113
+  version: 6.0.12.20261215
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/fd/2e/36fc0941a40ef066dbc8abac41bbbefb41389f547c779aef832aea6b873d/types_pyyaml-6.0.12.20261113-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/f9/c8/ec5d9d0413c203a52fcfc165cc34a6fed54260d2d7ac9c03d3f9462985f4/types_pyyaml-6.0.12.20261215-py3-none-any.whl
   hash:
-    sha256: 3600749e613748afdc4327f0b17c3296cf880cdbc7335f320007abd9dd815f67
+    sha256: 164b8caaa810f5381929361f8ae81d8b90324ae42582bd8caa7319a8d5896c3d
   category: main
   optional: false
 - name: typing-extensions
@@ -2327,13 +2314,13 @@ package:
   category: main
   optional: false
 - name: urllib3
-  version: 2.8.0
+  version: 2.8.1
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl
+  url: https://files.pythonhosted.org/packages/2a/6c/4df62db7d535c9b55abf7dfc92f86f15234eb82f7f45ce9ffc2be9f70743/urllib3-2.8.1-py3-none-any.whl
   hash:
-    sha256: 0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3
+    sha256: 12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435
   category: main
   optional: false
 - name: vtk
@@ -2362,23 +2349,23 @@ package:
   category: main
   optional: false
 - name: watchdog
-  version: 7.1.0
+  version: 7.1.1
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/bb/28/96130c970c236e4278a188cb6b8dec2500ff395ddcebb74c6171f5fc6069/watchdog-7.1.0-py3-none-manylinux_2_17_x86_64.whl
+  url: https://files.pythonhosted.org/packages/2a/71/982ce908118adf7c876b0946099a0cbff5cd4e22cf7ddd96ca22290df632/watchdog-7.1.1-py3-none-manylinux_2_17_x86_64.whl
   hash:
-    sha256: ad6d0b473cb8cde0721692b22b30fcbea8b52102430528874b3593549888bd81
+    sha256: 32b4c6b7fa0700782756b9faf868071c2a95249bbce48df5c3e0840b98fe8af5
   category: main
   optional: false
 - name: wcwidth
-  version: 0.9.4
+  version: 0.9.6
   manager: pip
   platform: linux-64
   dependencies: {}
-  url: https://files.pythonhosted.org/packages/fa/e8/0485850748dfdba9443f4151c7b2442cfa4987ba6cd871038eb5d6b8eca9/wcwidth-0.9.4-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  url: https://files.pythonhosted.org/packages/b8/5e/bdc1d849bea14c735c8a9f467c7b807e6618b63a7dba2e90bee43a122492/wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   hash:
-    sha256: b185c8b927b23af2721be1783499d1cfa5c028b098b0858951b4ae224477f1c2
+    sha256: d71521ccee1bf117a6cc7d1fed8c8d926e908e5b8cda9bc6f84fef386be7233b
   category: main
   optional: false
 - name: webcolors
@@ -2389,16 +2376,6 @@ package:
   url: https://files.pythonhosted.org/packages/e2/cc/e097523dd85c9cf5d354f78310927f1656c422bd7b2613b2db3e3f9a0f2c/webcolors-25.10.0-py3-none-any.whl
   hash:
     sha256: 032c727334856fc0b968f63daa252a1ac93d33db2f5267756623c210e57a4f1d
-  category: main
-  optional: false
-- name: webencodings
-  version: 0.6.1
-  manager: pip
-  platform: linux-64
-  dependencies: {}
-  url: https://files.pythonhosted.org/packages/77/c6/040cbc72480d789a5f40d63fb484d3106554c4dfa2d2b70ad5022057750f/webencodings-0.6.1-py3-none-any.whl
-  hash:
-    sha256: 7fab6269c8bf237c657876b52058ccb182e861518d1c695c1a9aaa8c1c105d5b
   category: main
   optional: false
 - name: websocket-client
@@ -2457,12 +2434,12 @@ package:
     radioactivedecay: '>=0.6.1'
     scipy: '>=1.18.1'
     vtuinterface: '>=0.704'
-  url: git+https://github.com/CQ-QianChen/yaml2nuctrans.git@f2852049dd1a23905f1ae949f032ec7577f53236
+  url: git+https://github.com/CQ-QianChen/yaml2nuctrans.git@b093615cb22cdd6b67835b92b0366342b9743a90
   hash:
-    sha256: f2852049dd1a23905f1ae949f032ec7577f53236
+    sha256: b093615cb22cdd6b67835b92b0366342b9743a90
   source:
     type: url
-    url: git+https://github.com/CQ-QianChen/yaml2nuctrans.git@f2852049dd1a23905f1ae949f032ec7577f53236
+    url: git+https://github.com/CQ-QianChen/yaml2nuctrans.git@b093615cb22cdd6b67835b92b0366342b9743a90
   category: main
   optional: false
 - name: yarl
