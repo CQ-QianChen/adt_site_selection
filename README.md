@@ -1,10 +1,21 @@
-# Active Digital Twin for Nuclear Waste Disposal Site Selection
+# ACTION Twin
 
-A workflow for uncertainty-quantified I-129 nuclide transport simulations
-across candidate host-rock formations, supporting nuclear waste disposal
-site selection. See [Usage](#usage) for setup and run instructions.
+An actionable digital twin framework for decision support in the site selection of nuclear waste disposal. It integrates
+site and nuclide data, nuclide transport simulations, surrogate models and uncertainty quantification in a
+reproducible, traceable and extensible way.
 
-This computational study was developed using the
+This repository includes two demonstrators supporting the paper:
+
+- **Demonstrator 1** ([scenario](./scenario/Demonstrator1_concentration.yaml)): nuclide concentration at a claystone
+  site in Lower Saxony.
+- **Demonstrator 2** ([comparison](./scenario/comparison/Case3.yaml)): a comparison of candidate sites in different
+  host rocks.
+
+In addition, the individual computational units of the framework can be used on their own for specific tasks, such as
+fetching site data, running a single simulation or training a surrogate (see
+[examples](#running-a-computational-unit)).
+
+This computational framework was developed using the
 [SHOWME.how](https://mbd-rwth.github.io/showmehow/) approach.
 
 <p align="left">
@@ -13,106 +24,196 @@ This computational study was developed using the
   <img src="assets/logo_mbd_rgb.png" alt="MBD – RWTH Aachen University" height="64">
 </p>
 
-## Scenarios
+## Prerequisites
 
-| Scenario | Host rock | Region | Uncertain parameters |
-|------|-----------|--------|----------------------|
-| [Case1_Claystone_Lower-Saxony](./scenario/Case1_Claystone_Lower-Saxony.yaml) | Claystone | Lower Saxony | `porosity`, `density`, `nuclide_water_diffusivity` of the host rock and its neighbouring units |
-| [Case2_Claystone_uq_geometry](./scenario/Case2_Claystone_uq_geometry.yaml) | Claystone | Lower Saxony | depths of the host rock interfaces |
-| [Case3_Claystone](./scenario/Case3_Claystone.yaml) | Claystone | Lower Saxony | `porosity`, `density`, `nuclide_water_diffusivity` of the host rock and its neighbouring units |
-| [Case3_Crystalline](./scenario/Case3_Crystalline.yaml) | Crystalline | Baden-Württemberg | `porosity`, `density`, `nuclide_water_diffusivity` of the host rock and its neighbouring units |
-| [Case3_Rocksalt](./scenario/Case3_Rocksalt.yaml) | Rock salt | Saxony-Anhalt | `porosity`, `density`, `nuclide_water_diffusivity` of the host rock and its neighbouring units |
+- a conda distribution, such as [Miniforge](https://conda-forge.org/download/)
+- Docker or Apptainer (recommended)
 
-## Usage
+## Setup
 
-### Setup
-
-The workflow is orchestrated with [Nextflow](https://www.nextflow.io/). Create
-the environment that provides `nextflow` from [`environment.yml`](./environment.yml):
+Create the environment from [`environment.yml`](./environment.yml):
 
 ```bash
 conda env create -f environment.yml
 conda activate adt_site_selection
 ```
 
-Nextflow builds and caches the conda environment of each process on first run. To run in containers instead
-(see below), Docker or Apptainer must be installed.
+Once set up, the framework can be used in three ways:
 
-### Running a scenario
+1. [Running a scenario](#running-a-scenario), from start to end.
+2. [Comparing scenarios](#comparing-scenarios), for example different sites.
+3. [Running a computational unit](#running-a-computational-unit) on its own.
 
-```bash
-nextflow run main.nf --config_file scenario/Case3_Claystone.yaml
-```
+## Running a scenario
 
-Any file in [`scenario/`](./scenario/) can be passed.
+A scenario configuration describes one site study from start to end: which site and nuclides to consider, which
+parameters are uncertain, how the model is set up, how the surrogate is trained, and which decision support tasks and
+analyses to run. It puts the [unit configurations](#running-a-computational-unit) together in one YAML file. To
+write a new one, we suggest copying one from [`scenario/`](./scenario/) and changing what is needed. All keys are
+listed in the [reference](#scenario-configuration).
 
-Each step can also run in the container image of its module instead of a conda environment. The images fix every
-package version, so the software is the same on every machine. With Docker:
-
-```bash
-nextflow run main.nf --config_file scenario/Case3_Claystone.yaml --containerized
-```
-
-With Apptainer:
+We recommend running in containers, as this makes the results reproducible. The containers are prebuilt and
+downloaded on the first run. For example, to run Demonstrator 1 with Docker:
 
 ```bash
-nextflow run main.nf --config_file scenario/Case3_Claystone.yaml --containerized -profile apptainer
+nextflow run main.nf --config_file scenario/Demonstrator1_concentration.yaml --containerized
 ```
 
-The workflow in [`main.nf`](./main.nf) runs the following steps in order:
+With Apptainer, for example on a cluster:
 
-| Step | Does | Runs |
-|------|------|------|
-| `CREATE_DATASTORE` | records the configuration of the scenario | always |
-| `COMMUNICATION_SDH`, `COMMUNICATION_NTD` | fetch the site, rock and nuclide data | always |
-| `SAMPLING`, `MODEL`, `SURROGATE` | draw the training and validation datasets, run the OGS ensemble, train the surrogate | if there is no surrogate engine yet |
-| `SENSITIVITY`, `PROPAGATION` | compute the Sobol indices, propagate the input uncertainty | if the scenario asks for them and their results are not in the datastore yet |
-| `ANALYSIS`, `REPORT` | compute the statistics, draw the figures, write the PDF report | if the scenario describes an analysis |
+```bash
+nextflow run main.nf --config_file scenario/Demonstrator1_concentration.yaml --containerized -profile apptainer
+```
 
-The results are written to `datastore/`, see [Results and datastore](#results-and-datastore).
+Without containers, each computational unit runs in a conda environment, which is built on the first run and reused
+afterwards:
 
-### Scenario file
+```bash
+nextflow run main.nf --config_file scenario/Demonstrator1_concentration.yaml
+```
+
+The results are written to `datastore/` (see [Results and datastore](#results-and-datastore)).
+
+> [!TIP]
+> By default at most 4 CPUs are used. On a larger machine, add `--max_cpus 32` (or higher, based on availability) to
+> run the model ensembles much faster.
+
+## Comparing scenarios
+
+Multiple scenarios or sites can be compared in one report, as in Demonstrator 2:
+
+```bash
+nextflow run main.nf --comparison_file scenario/comparison/Case3.yaml
+```
+
+The comparison file lists the scenario configurations to compare. Before comparing, make sure that:
+
+- each scenario has been [run](#running-a-scenario), including its analysis
+- all scenarios use the same threshold (`analysis.qoi.threshold`), or none
+
+## Running a computational unit
+
+Each computational unit can also run on its own, for example to only fetch site data, run a single simulation or
+train a surrogate on existing ensembles. Pass the unit with `--step` and its unit configuration from
+[`examples/`](./examples/):
+
+```bash
+# --scenario_dir: folder with the inputs, --outdir: folder for the outputs (both default to scratch/)
+nextflow run main.nf --step communication --config_file examples/communication.yaml \
+  --scenario_dir scratch --outdir scratch
+```
+
+By default, all inputs and outputs are in `scratch/`, so the units can be chained: each finds the outputs of the
+previous one. Inputs whose file names vary, such as sample files, are passed with a flag. All units with their inputs
+and outputs are listed in the [reference](#computational-units).
+
+For example, to train a surrogate on one ensemble and validate it on another:
+
+```bash
+# 1. fetch the site and nuclide data
+nextflow run main.nf --step communication --config_file examples/communication.yaml
+
+# 2. draw the training samples
+nextflow run main.nf --step sampling --config_file examples/sampling.yaml
+# change the sampling block (size, method, seed), then draw the validation samples
+nextflow run main.nf --step sampling --config_file examples/sampling.yaml
+
+# 3. run one model ensemble per sample file
+nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml \
+  --parameter_samples scratch/sampled_data/<training>.h5
+nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml \
+  --parameter_samples scratch/sampled_data/<validation>.h5
+
+# 4. train the surrogate and validate it
+nextflow run main.nf --step surrogate_train_validate --config_file examples/surrogate_train_validate.yaml \
+  --training_data scratch/model_results/<training>/ensemble_results_with_<training>.h5 \
+  --validation_data scratch/model_results/<validation>/ensemble_results_with_<validation>.h5
+```
+
+## Results and datastore
+
+Every scenario gets its own folder in `datastore/`. Each level inside it is named by a hash of the configuration behind
+it, so when a scenario changes, only the affected levels get a new folder and everything else is reused. For example,
+changing the `threshold` in the [`analysis`](#scenario-configuration) block gives a new analysis folder, while the surrogate
+and the UQ results are reused. The full layout is shown in the [reference](#datastore).
+
+### Sharing the datastore
+
+The model ensembles are by far the most expensive part of a scenario. By sharing the datastore through Zenodo, we can
+reuse surrogates that others have already trained, and run the decision support tasks and analyses right away,
+without running a single model ensemble:
+
+```bash
+nextflow run main.nf --sync_datastore
+```
+
+This downloads the results available on Zenodo, which later runs reuse instead of recomputing them. New local results
+are uploaded as a draft, which can be reviewed and published on Zenodo.
+
+The model runs (`model_results/`) are large, so they are always uploaded but only downloaded with `--model_results`:
+
+```bash
+nextflow run main.nf --sync_datastore --model_results
+```
+
+Uploading needs:
+
+- a [Zenodo token](https://zenodo.org/account/settings/applications/tokens/new/) with the scopes `deposit:write` and
+  `deposit:actions`, from an account with edit access to the record
+- the token saved in `sync/.token`, or set as `ZENODO_TOKEN`
+
+The Zenodo instance and record are set in [`nextflow.config`](./nextflow.config) by `params.zenodo_url` and
+`params.zenodo_record`.
+
+## Reference
+
+### Scenario configuration
+
+A scenario configuration is a YAML file with the following keys. The files in [`scenario/`](./scenario/) show complete
+examples.
 
 | Key | Description |
 |-----|-------------|
 | `name` | the scenario name, also its datastore folder |
 | `communication_sdh` | the site, and how its rock units and depths are set up |
 | `communication_ntd` | the nuclides to consider |
-| `uncertain_parameters` | the properties that are sampled |
-| `model` | the setup of the OGS model |
-| `simulator_config` | how the OGS ensemble is run |
+| `uncertain_parameters` | the uncertain rock, nuclide and geometry properties |
+| `model` | the setup of the high-fidelity nuclide transport model (OGS) |
+| `simulator_config` | how the model ensemble is run, for example in parallel and whether to keep the VTU output files |
 | `surrogate` | the surrogate type, its training and validation datasets, and the output it predicts |
 | `uq` | which uncertainty analyses to run (sensitivity, propagation) |
-| `analysis` | what the report shows, for example the threshold and the locations. It can be changed without recomputing the surrogate |
+| `analysis` | what the report shows, for example the threshold and the locations |
 
-### Comparing scenarios
+### Datastore
 
-```bash
-nextflow run main.nf --comparison_file scenario/comparison/Case3.yaml
-```
-
-The comparison file lists the scenario files of the sites. Each of these scenarios needs to be run first, with its
-analysis. All sites need the same threshold (`analysis.qoi.threshold`), or none. Otherwise the run stops and says what
-to change. The report is written to `datastore/comparisons/<name>/`.
-
-### Results and datastore
-
-Results are written to `datastore/`:
+The data and results of each scenario are stored in its own folder, with one level per stage of the chain:
 
 ```
 datastore/<scenario_name>/<hash8>/
-├── params.yaml                        # the configuration that hash8 is computed from
-├── rock_data/, site_data/, geometry/  # from COMMUNICATION_SDH
-├── nuclide_*_data/                    # from COMMUNICATION_NTD
-├── sampled_data/, model_results/      # training and validation datasets
-├── surrogate_models/<engine>/         # the surrogate engine and its validation metrics
-└── decision_support/<uq_hash>/
-    ├── sensitivity.h5, propagation.h5
-    └── analysis/<analysis_hash>/      # stats.json, figures/, report.pdf
+├── params.yaml
+├── site_data/
+├── rock_data/
+├── geometry/
+├── nuclide_emitted_energy_data/
+├── nuclide_sorption_data/
+├── nuclide_species_data/
+├── nuclide_water_diffusivity_data/
+├── sampled_data/
+├── model_results/
+├── surrogate_models/
+│   └── <engine>/
+└── decision_support/
+    └── <uq_hash>/
+        ├── sensitivity.h5
+        ├── propagation.h5
+        └── analysis/
+            └── <analysis_hash>/
+                ├── figures/
+                ├── report.pdf
+                └── ...
 ```
 
-Each level is named by a hash of its configuration, so a result is reused when the
-config behind it is unchanged:
+Each level is named by a hash of the configuration it depends on:
 
 | Folder | Hash of |
 |--------|---------|
@@ -121,19 +222,201 @@ config behind it is unchanged:
 | `<uq_hash>` | the engine and the `uq` options |
 | `<analysis_hash>` | `analysis` without `figures`, `text`, `style`, `plot_options` |
 
-For example, changing the `threshold` in the [`analysis`](#scenario-file) block of the scenario
-file gives a new analysis folder; the surrogate engine and the UQ results are reused.
+### Computational units
 
-### Sharing the datastore
+Each computational unit with a short description, its unit configuration in [`examples/`](./examples/), its inputs and
+outputs, and the command to run it. Folder inputs and outputs are relative to `scratch/` (see
+[Running a computational unit](#running-a-computational-unit)).
+
+#### `communication_sdh`
+
+Fetches the site, rock and geometry data from the Smart Data Hub.
+
+- Unit configuration: [communication_sdh.yaml](./examples/communication_sdh.yaml)
+- Outputs:
+  - `site_data/`
+  - `rock_data/`
+  - `geometry/`
 
 ```bash
-nextflow run main.nf --sync_datastore
+nextflow run main.nf --step communication_sdh --config_file examples/communication_sdh.yaml
 ```
 
-Synchronizes `datastore/` with the remote datastore on Zenodo. Results of earlier runs that are available there are
-downloaded and reused by subsequent runs instead of being recomputed. Results of new local runs are uploaded as a
-draft, which you then publish on Zenodo.
+#### `communication_ntd`
 
-The model runs (`model_results/`) are large and only downloaded with `--model_results`. Uploads always include them.
+Fetches the nuclide data from NucTransportDB for the rock units of the site.
 
-Uploading needs the token of a Zenodo account with edit access, saved in `sync/.token`.
+- Unit configuration: [communication_ntd.yaml](./examples/communication_ntd.yaml)
+- Inputs:
+  - `site_data/`
+- Outputs:
+  - `nuclide_emitted_energy_data/`
+  - `nuclide_sorption_data/`
+  - `nuclide_species_data/`
+  - `nuclide_water_diffusivity_data/`
+
+```bash
+nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml
+```
+
+#### `communication`
+
+Runs `communication_sdh` and `communication_ntd` one after the other.
+
+- Unit configuration: [communication.yaml](./examples/communication.yaml)
+- Outputs:
+  - `site_data/`
+  - `rock_data/`
+  - `geometry/`
+  - `nuclide_emitted_energy_data/`
+  - `nuclide_sorption_data/`
+  - `nuclide_species_data/`
+  - `nuclide_water_diffusivity_data/`
+
+```bash
+nextflow run main.nf --step communication --config_file examples/communication.yaml
+```
+
+#### `sampling`
+
+Draws samples of the uncertain parameters.
+
+- Unit configuration: [sampling.yaml](./examples/sampling.yaml)
+- Inputs:
+  - `rock_data/`
+  - `geometry/`
+  - `nuclide_sorption_data/`
+  - `nuclide_water_diffusivity_data/`
+- Outputs:
+  - `sampled_data/<sample>.h5`
+
+```bash
+nextflow run main.nf --step sampling --config_file examples/sampling.yaml
+```
+
+#### `model`
+
+Runs one simulation with the best estimate of every parameter.
+
+- Unit configuration: [model.yaml](./examples/model.yaml)
+- Inputs:
+  - `site_data/`
+  - `rock_data/`
+  - `geometry/`
+  - `nuclide_emitted_energy_data/`
+  - `nuclide_sorption_data/`
+  - `nuclide_species_data/`
+  - `nuclide_water_diffusivity_data/`
+- Outputs:
+  - `model_results/`
+
+```bash
+nextflow run main.nf --step model --config_file examples/model.yaml
+```
+
+#### `model_ensemble`
+
+Runs one simulation per sample.
+
+- Unit configuration: [model_ensemble.yaml](./examples/model_ensemble.yaml)
+- Inputs:
+  - `site_data/`
+  - `rock_data/`
+  - `geometry/`
+  - `nuclide_emitted_energy_data/`
+  - `nuclide_sorption_data/`
+  - `nuclide_species_data/`
+  - `nuclide_water_diffusivity_data/`
+  - the sample file given with `--parameter_samples`
+- Outputs:
+  - `model_results/<sample>/`
+
+```bash
+nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble.yaml \
+  --parameter_samples scratch/sampled_data/<sample>.h5
+```
+
+#### `surrogate_train`
+
+Trains a surrogate on a model ensemble.
+
+- Unit configuration: [surrogate_train.yaml](./examples/surrogate_train.yaml)
+- Inputs:
+  - `rock_data/`
+  - `geometry/`
+  - `nuclide_water_diffusivity_data/`
+  - the ensemble results given with `--training_data`
+- Outputs:
+  - `surrogate_models/engine/`
+
+```bash
+nextflow run main.nf --step surrogate_train --config_file examples/surrogate_train.yaml \
+  --training_data scratch/model_results/<sample>/ensemble_results_with_<sample>.h5
+```
+
+#### `surrogate_train_validate`
+
+Trains a surrogate on one model ensemble and validates it on another.
+
+- Unit configuration: [surrogate_train_validate.yaml](./examples/surrogate_train_validate.yaml)
+- Inputs:
+  - `rock_data/`
+  - `geometry/`
+  - `nuclide_water_diffusivity_data/`
+  - the ensemble results given with `--training_data`
+  - the ensemble results given with `--validation_data`
+- Outputs:
+  - `surrogate_models/engine/`, including `validation_metrics.json`
+
+```bash
+nextflow run main.nf --step surrogate_train_validate --config_file examples/surrogate_train_validate.yaml \
+  --training_data scratch/model_results/<training>/ensemble_results_with_<training>.h5 \
+  --validation_data scratch/model_results/<validation>/ensemble_results_with_<validation>.h5
+```
+
+#### `sensitivity`
+
+Computes the Sobol sensitivity indices with the surrogate.
+
+- Unit configuration: [sensitivity.yaml](./examples/sensitivity.yaml)
+- Inputs:
+  - the surrogate given with `--engine` (default `scratch/surrogate_models/engine`)
+- Outputs:
+  - `decision_support/sensitivity.h5`
+
+```bash
+nextflow run main.nf --step sensitivity --config_file examples/sensitivity.yaml
+```
+
+#### `propagation`
+
+Propagates the input uncertainty through the surrogate.
+
+- Unit configuration: [propagation.yaml](./examples/propagation.yaml)
+- Inputs:
+  - the surrogate given with `--engine` (default `scratch/surrogate_models/engine`)
+- Outputs:
+  - `decision_support/propagation.h5`
+
+```bash
+nextflow run main.nf --step propagation --config_file examples/propagation.yaml
+```
+
+#### `analysis`
+
+Computes the statistics, draws the figures and writes the report.
+
+- Unit configuration: [analysis.yaml](./examples/analysis.yaml)
+- Inputs:
+  - `rock_data/`
+  - `geometry/`
+  - `nuclide_water_diffusivity_data/`
+  - the surrogate given with `--engine` (default `scratch/surrogate_models/engine`)
+  - the file given with `--sensitivity` (default `scratch/decision_support/sensitivity.h5`)
+  - the file given with `--propagation` (default `scratch/decision_support/propagation.h5`)
+- Outputs:
+  - `decision_support/analysis/<analysis_hash>/`, including `report.pdf`
+
+```bash
+nextflow run main.nf --step analysis --config_file examples/analysis.yaml
+```
