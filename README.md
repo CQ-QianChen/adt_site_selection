@@ -11,9 +11,9 @@ This repository includes two demonstrators supporting the paper:
 - **Demonstrator 2** ([comparison](./scenario/comparison/Case3.yaml)): a comparison of candidate sites in different
   host rocks.
 
-In addition, the individual computational units of the framework can be used on their own for specific tasks, such as
+In addition, the individual steps of the framework can be used on their own for specific tasks, such as
 fetching site data, running a single simulation or training a surrogate (see
-[examples](#running-a-computational-unit)).
+[examples](#running-individual-steps)).
 
 This computational framework was developed using the
 [SHOWME.how](https://mbd-rwth.github.io/showmehow/) approach.
@@ -41,14 +41,14 @@ conda activate adt_site_selection
 Once set up, the framework can be used in three ways:
 
 1. [Running a scenario](#running-a-scenario), from start to end.
-2. [Comparing scenarios](#comparing-scenarios), for example different sites.
-3. [Running a computational unit](#running-a-computational-unit) on its own.
+2. [Comparing scenarios](#comparing-scenarios), such as candidate sites at different locations.
+3. [Running individual steps](#running-individual-steps), such as trying a new model or surrogate setup.
 
 ## Running a scenario
 
 A scenario configuration describes one site study from start to end: which site and nuclides to consider, which
 parameters are uncertain, how the model is set up, how the surrogate is trained, and which decision support tasks and
-analyses to run. It puts the [unit configurations](#running-a-computational-unit) together in one YAML file. To
+analyses to run. It puts the [step configurations](#running-individual-steps) together in one YAML file. To
 write a new one, we suggest copying one from [`scenario/`](./scenario/) and changing what is needed. All keys are
 listed in the [reference](#scenario-configuration).
 
@@ -65,7 +65,7 @@ With Apptainer, for example on a cluster:
 nextflow run main.nf --config_file scenario/Demonstrator1_concentration.yaml --containerized -profile apptainer
 ```
 
-Without containers, each computational unit runs in a conda environment, which is built on the first run and reused
+Without containers, each step runs in a conda environment, which is built on the first run and reused
 afterwards:
 
 ```bash
@@ -91,10 +91,10 @@ The comparison file lists the scenario configurations to compare. Before compari
 - each scenario has been [run](#running-a-scenario), including its analysis
 - all scenarios use the same threshold (`analysis.qoi.threshold`), or none
 
-## Running a computational unit
+## Running individual steps
 
-Each computational unit can also run on its own, for example to only fetch site data, run a single simulation or
-train a surrogate on existing ensembles. Pass the unit with `--step` and its unit configuration from
+Each step can also run on its own, for example to only fetch site data, run a single simulation or train a surrogate
+on existing ensembles. Pass the step with `--step` and its step configuration from
 [`examples/`](./examples/):
 
 ```bash
@@ -103,9 +103,9 @@ nextflow run main.nf --step communication --config_file examples/communication.y
   --scenario_dir scratch --outdir scratch
 ```
 
-By default, all inputs and outputs are in `scratch/`, so the units can be chained: each finds the outputs of the
-previous one. Inputs whose file names vary, such as sample files, are passed with a flag. All units with their inputs
-and outputs are listed in the [reference](#computational-units).
+By default, all inputs and outputs are in `scratch/`, so the steps can be chained: each finds the outputs of the
+previous one. Inputs whose file names vary, such as sample files, are passed with a flag. All steps with their inputs
+and outputs are listed in the [reference](#steps).
 
 For example, to train a surrogate on one ensemble and validate it on another:
 
@@ -165,9 +165,9 @@ Uploading needs:
 The Zenodo instance and record are set in [`nextflow.config`](./nextflow.config) by `params.zenodo_url` and
 `params.zenodo_record`.
 
-## Reference
+# Reference
 
-### Scenario configuration
+## Scenario configuration
 
 A scenario configuration is a YAML file with the following keys. The files in [`scenario/`](./scenario/) show complete
 examples.
@@ -184,7 +184,7 @@ examples.
 | `uq` | which uncertainty analyses to run (sensitivity, propagation) |
 | `analysis` | what the report shows, for example the threshold and the locations |
 
-### Datastore
+## Datastore
 
 The data and results of each scenario are stored in its own folder, with one level per stage of the chain:
 
@@ -222,17 +222,17 @@ Each level is named by a hash of the configuration it depends on:
 | `<uq_hash>` | the engine and the `uq` options |
 | `<analysis_hash>` | `analysis` without `figures`, `text`, `style`, `plot_options` |
 
-### Computational units
+## Steps
 
-Each computational unit with a short description, its unit configuration in [`examples/`](./examples/), its inputs and
+Each step with a short description, its step configuration in [`examples/`](./examples/), its inputs and
 outputs, and the command to run it. Folder inputs and outputs are relative to `scratch/` (see
-[Running a computational unit](#running-a-computational-unit)).
+[Running individual steps](#running-individual-steps)).
 
-#### `communication_sdh`
+### 1. `communication_sdh`
 
 Fetches the site, rock and geometry data from the Smart Data Hub.
 
-- Unit configuration: [communication_sdh.yaml](./examples/communication_sdh.yaml)
+- Step configuration: [communication_sdh.yaml](./examples/communication_sdh.yaml)
 - Outputs:
   - `site_data/`
   - `rock_data/`
@@ -242,11 +242,11 @@ Fetches the site, rock and geometry data from the Smart Data Hub.
 nextflow run main.nf --step communication_sdh --config_file examples/communication_sdh.yaml
 ```
 
-#### `communication_ntd`
+### 2. `communication_ntd`
 
 Fetches the nuclide data from NucTransportDB for the rock units of the site.
 
-- Unit configuration: [communication_ntd.yaml](./examples/communication_ntd.yaml)
+- Step configuration: [communication_ntd.yaml](./examples/communication_ntd.yaml)
 - Inputs:
   - `site_data/`
 - Outputs:
@@ -259,11 +259,11 @@ Fetches the nuclide data from NucTransportDB for the rock units of the site.
 nextflow run main.nf --step communication_ntd --config_file examples/communication_ntd.yaml
 ```
 
-#### `communication`
+### 3. `communication`
 
 Runs `communication_sdh` and `communication_ntd` one after the other.
 
-- Unit configuration: [communication.yaml](./examples/communication.yaml)
+- Step configuration: [communication.yaml](./examples/communication.yaml)
 - Outputs:
   - `site_data/`
   - `rock_data/`
@@ -277,11 +277,11 @@ Runs `communication_sdh` and `communication_ntd` one after the other.
 nextflow run main.nf --step communication --config_file examples/communication.yaml
 ```
 
-#### `sampling`
+### 4. `sampling`
 
 Draws samples of the uncertain parameters.
 
-- Unit configuration: [sampling.yaml](./examples/sampling.yaml)
+- Step configuration: [sampling.yaml](./examples/sampling.yaml)
 - Inputs:
   - `rock_data/`
   - `geometry/`
@@ -294,11 +294,11 @@ Draws samples of the uncertain parameters.
 nextflow run main.nf --step sampling --config_file examples/sampling.yaml
 ```
 
-#### `model`
+### 5. `model`
 
 Runs one simulation with the best estimate of every parameter.
 
-- Unit configuration: [model.yaml](./examples/model.yaml)
+- Step configuration: [model.yaml](./examples/model.yaml)
 - Inputs:
   - `site_data/`
   - `rock_data/`
@@ -314,11 +314,11 @@ Runs one simulation with the best estimate of every parameter.
 nextflow run main.nf --step model --config_file examples/model.yaml
 ```
 
-#### `model_ensemble`
+### 6. `model_ensemble`
 
 Runs one simulation per sample.
 
-- Unit configuration: [model_ensemble.yaml](./examples/model_ensemble.yaml)
+- Step configuration: [model_ensemble.yaml](./examples/model_ensemble.yaml)
 - Inputs:
   - `site_data/`
   - `rock_data/`
@@ -336,11 +336,11 @@ nextflow run main.nf --step model_ensemble --config_file examples/model_ensemble
   --parameter_samples scratch/sampled_data/<sample>.h5
 ```
 
-#### `surrogate_train`
+### 7. `surrogate_train`
 
 Trains a surrogate on a model ensemble.
 
-- Unit configuration: [surrogate_train.yaml](./examples/surrogate_train.yaml)
+- Step configuration: [surrogate_train.yaml](./examples/surrogate_train.yaml)
 - Inputs:
   - `rock_data/`
   - `geometry/`
@@ -354,11 +354,11 @@ nextflow run main.nf --step surrogate_train --config_file examples/surrogate_tra
   --training_data scratch/model_results/<sample>/ensemble_results_with_<sample>.h5
 ```
 
-#### `surrogate_train_validate`
+### 8. `surrogate_train_validate`
 
 Trains a surrogate on one model ensemble and validates it on another.
 
-- Unit configuration: [surrogate_train_validate.yaml](./examples/surrogate_train_validate.yaml)
+- Step configuration: [surrogate_train_validate.yaml](./examples/surrogate_train_validate.yaml)
 - Inputs:
   - `rock_data/`
   - `geometry/`
@@ -374,11 +374,11 @@ nextflow run main.nf --step surrogate_train_validate --config_file examples/surr
   --validation_data scratch/model_results/<validation>/ensemble_results_with_<validation>.h5
 ```
 
-#### `sensitivity`
+### 9. `sensitivity`
 
 Computes the Sobol sensitivity indices with the surrogate.
 
-- Unit configuration: [sensitivity.yaml](./examples/sensitivity.yaml)
+- Step configuration: [sensitivity.yaml](./examples/sensitivity.yaml)
 - Inputs:
   - the surrogate given with `--engine` (default `scratch/surrogate_models/engine`)
 - Outputs:
@@ -388,11 +388,11 @@ Computes the Sobol sensitivity indices with the surrogate.
 nextflow run main.nf --step sensitivity --config_file examples/sensitivity.yaml
 ```
 
-#### `propagation`
+### 10. `propagation`
 
 Propagates the input uncertainty through the surrogate.
 
-- Unit configuration: [propagation.yaml](./examples/propagation.yaml)
+- Step configuration: [propagation.yaml](./examples/propagation.yaml)
 - Inputs:
   - the surrogate given with `--engine` (default `scratch/surrogate_models/engine`)
 - Outputs:
@@ -402,11 +402,11 @@ Propagates the input uncertainty through the surrogate.
 nextflow run main.nf --step propagation --config_file examples/propagation.yaml
 ```
 
-#### `analysis`
+### 11. `analysis`
 
 Computes the statistics, draws the figures and writes the report.
 
-- Unit configuration: [analysis.yaml](./examples/analysis.yaml)
+- Step configuration: [analysis.yaml](./examples/analysis.yaml)
 - Inputs:
   - `rock_data/`
   - `geometry/`
