@@ -36,15 +36,15 @@ def scenarioDir(config, scenario_name, project_dir) {
     return file("${project_dir}/datastore/${scenario_name}/${scenarioHash(config)}")
 }
 
-def engineName(surrogate_config, training_sampling_config, validation_sampling_config, scenario_hash8) {
+def engineName(surrogate_config, training_sampling_config, validation_sampling_config, scenario_hash) {
     // surrogate id: the scenario, its own settings plus the training and validation samples it sees
-    def surrogate_hash8 = computeHash8([
-        scenario: scenario_hash8,
+    def surrogate_hash = computeHash8([
+        scenario: scenario_hash,
         surrogate: surrogate_config,
         training: training_sampling_config,
         validation: validation_sampling_config
     ])
-    return "engine_${surrogate_config.type.toLowerCase()}_${surrogate_hash8}"
+    return "engine_${surrogate_config.type.toLowerCase()}_${surrogate_hash}"
 }
 
 // the uq results: the engine and the uq options (their folder in decision_support)
@@ -87,11 +87,11 @@ def analysisFolder(scenario_file, defaults, project_dir) {
 
 // the engine to use: the one named in uq.engine, else the one the scenario and surrogate settings give (it may not exist yet)
 def resolveEngine(scenario_config, scenario_name, surrogate_config, sampling_config, project_dir) {
-    def hash8 = scenarioHash(scenario_config)
+    def scenario_hash = scenarioHash(scenario_config)
     def models_dir = file("${scenarioDir(scenario_config, scenario_name, project_dir)}/surrogate_models")
     def engine = scenario_config.uq.engine
     if( engine == null )
-        engine = engineName(surrogate_config, sampling_config.training, sampling_config.validation, hash8)
+        engine = engineName(surrogate_config, sampling_config.training, sampling_config.validation, scenario_hash)
     else if( !(engine instanceof CharSequence) )
         error "uq.engine must be an engine name or null, got: ${engine}"
     else if( !file("${models_dir}/${engine}/engine.h5").exists() ) {

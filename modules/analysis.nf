@@ -8,7 +8,7 @@ process ANALYSIS {
     val outdir
     path analyze_script
     val scenario_config
-    val hash8
+    val scenario_hash
     val uq_hash
     val analysis_hash
     path engine_dir
@@ -33,7 +33,7 @@ process ANALYSIS {
       --data ${geometry} ${rock_data} ${nuclide_water_diffusivity_data} \
       --engine ${engine_dir} \
       --scenario ${analysis_hash}/params.yaml \
-      ${hash8 ? "--hash ${hash8}" : ''} \
+      ${scenario_hash ? "--hash ${scenario_hash}" : ''} \
       ${uq_hash ? "--uq-hash ${uq_hash}" : ''} \
       --analysis-hash ${analysis_hash} \
       --output-dir ${analysis_hash}

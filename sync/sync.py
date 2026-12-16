@@ -1,6 +1,6 @@
 """Sync the datastore with a Zenodo record: pull what is only there, push what is only here.
 
-The record holds one zip per case folder (<name>/<hash8>) with the datastore tree inside, and one more with its
+The record holds one zip per case folder (<name>/<scenario_hash>) with the datastore tree inside, and one more with its
 model runs (model_results/), which are only pulled with --model-results.
 A push goes into the open draft of the record, or makes a new version as a draft; publish it in the Zenodo web page.
 With a token, a pull reads that draft too: it is newer than the published version.

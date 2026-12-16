@@ -189,7 +189,7 @@ show complete examples, and the step configurations in [`examples/`](./examples/
 The data and results of each scenario are stored in its own folder, with one level per stage of the chain:
 
 ```
-datastore/<scenario_name>/<hash8>/
+datastore/<scenario_name>/<scenario_hash>/
 ├── params.yaml
 ├── site_data/
 ├── rock_data/
@@ -215,12 +215,14 @@ datastore/<scenario_name>/<hash8>/
 
 Each level is named by a hash of the configuration it depends on:
 
-| Folder | Hash of |
-|--------|---------|
-| `<hash8>` | the scenario without `name`, `simulator_config`, `surrogate`, `uq`, `analysis` |
-| `<engine>` | the scenario, the `surrogate` settings and their sampling |
-| `<uq_hash>` | the engine and the `uq` options |
-| `<analysis_hash>` | `analysis` without `figures`, `text`, `style`, `plot_options` |
+| Folder | New folder when this changes |
+|--------|------------------------------|
+| `<scenario_hash>` | the site, nuclides, uncertain parameters or model |
+| `<engine>` | the surrogate settings or the training and validation sampling |
+| `<uq_hash>` | the sensitivity or propagation options |
+| `<analysis_hash>` | the quantity of interest and its threshold (`qoi`) or the locations (`labels`), but not the figures |
+
+A new folder at one level also gives new folders at all levels below it, while the old folders are kept.
 
 ## Steps
 

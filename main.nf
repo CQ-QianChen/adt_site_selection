@@ -268,7 +268,7 @@ workflow scenario {
             "${uq_dir}/analysis",
             file("$moduleDir/decision_support_analysis/analyze.py"),
             scenario_config,
-            CREATE_DATASTORE.out.hash8,
+            CREATE_DATASTORE.out.scenario_hash,
             uq_hash,
             analysis_hash,
             engine,

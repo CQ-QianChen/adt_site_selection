@@ -1,7 +1,7 @@
 include { toYaml; scenarioConfig; scenarioHash } from './utils.nf'
 
 process CREATE_DATASTORE {
-    publishDir { "$projectDir/datastore/${scenario_name}/${hash8}" }, mode: 'copy'
+    publishDir { "$projectDir/datastore/${scenario_name}/${scenario_hash}" }, mode: 'copy'
 
     input:
     val config
@@ -9,11 +9,11 @@ process CREATE_DATASTORE {
 
     output:
     path "params.yaml"
-    val hash8, emit: hash8
+    val scenario_hash, emit: scenario_hash
 
     script:
     def scenario_cfg = scenarioConfig(config)
-    hash8 = scenarioHash(config)
+    scenario_hash = scenarioHash(config)
     """
     echo "${toYaml(scenario_cfg)}" > params.yaml
     """
