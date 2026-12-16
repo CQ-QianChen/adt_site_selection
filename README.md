@@ -49,8 +49,8 @@ Once set up, the framework can be used in three ways:
 A scenario configuration describes one site study from start to end: which site and nuclides to consider, which
 parameters are uncertain, how the model is set up, how the surrogate is trained, and which decision support tasks and
 analyses to run. It puts the [step configurations](#running-individual-steps) together in one YAML file. To
-write a new one, we suggest copying one from [`scenario/`](./scenario/) and changing what is needed. All keys are
-listed in the [reference](#scenario-configuration).
+write a new one, we suggest copying one from [`scenario/`](./scenario/) and changing what is needed. Its blocks are
+described in the [reference](#scenario-configuration).
 
 We recommend running in containers, as this makes the results reproducible. The containers are prebuilt and
 downloaded on the first run. For example, to run Demonstrator 1 with Docker:
@@ -169,10 +169,10 @@ The Zenodo instance and record are set in [`nextflow.config`](./nextflow.config)
 
 ## Scenario configuration
 
-A scenario configuration is a YAML file with the following keys. The files in [`scenario/`](./scenario/) show complete
-examples.
+A scenario configuration is a YAML file with the following top-level blocks. The files in [`scenario/`](./scenario/)
+show complete examples, and the step configurations in [`examples/`](./examples/) the options of each block.
 
-| Key | Description |
+| Block | Description |
 |-----|-------------|
 | `name` | the scenario name, also its datastore folder |
 | `communication_sdh` | the site, and how its rock units and depths are set up |
