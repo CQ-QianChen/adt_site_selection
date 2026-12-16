@@ -121,8 +121,8 @@ model:
   python_bc_source_value: 0.0
   source:
     type: line
-    start_loc: -463.5
-    end_loc: -462.5
+    start_loc: -462.5
+    end_loc: -463.5
   secondary_variables: [Flux]
   initial_condition_nuclide:
     source_concentration:
